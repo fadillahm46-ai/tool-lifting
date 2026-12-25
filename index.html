@@ -1,20 +1,27 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventaris Tools Lifting SE</title>
-    
+
     <!-- Meta Tags PWA & Mobile App -->
     <meta name="application-name" content="Tools Lifting SE">
     <meta name="apple-mobile-web-app-title" content="Tools Lifting">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#222a3a">
     <meta name="description" content="Sistem Manajemen Inventaris Peralatan Lifting & Rigging SE">
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23e0f2fe'/%3E%3Cpath d='M47 34 C47 29.5 50.5 26 55 26 L65 26 C69.5 26 73 29.5 73 34 L73 38 L47 38 Z' fill='%230284c7'/%3E%3Crect x='53' y='31' width='14' height='7' rx='3.5' fill='%23e0f2fe'/%3E%3Cpath d='M34 50 C34 43 39 38 46 38 L74 38 C81 38 86 43 86 50 L86 57 L34 57 Z' fill='%230284c7'/%3E%3Cpath d='M34 61 L86 61 L86 73 C86 80 81 85 74 85 L46 85 C39 85 34 80 34 73 Z' fill='%230284c7'/%3E%3Crect x='44' y='54' width='7' height='10' rx='2' fill='%23ffffff'/%3E%3Crect x='69' y='54' width='7' height='10' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="icon" type="image/png" href="./icons/icon-192.png">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -22,110 +29,118 @@
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+                    },
                     colors: {
+                        navy: '#222a3a',
                         brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            900: '#0c4a6e',
+                            50: '#fff1f3',
+                            100: '#ffe4e8',
+                            500: '#f43f5e',
+                            600: '#e83e5e',
+                            700: '#d1294b',
+                            900: '#881337'
                         }
                     }
                 }
             }
-        }
+        };
     </script>
-    
+
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- SweetAlert2 for notifications -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <!-- Chart.js for Dashboard Charts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        .fade-in { animation: fadeIn 0.25s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .hidden-view { display: none !important; }
-        
-        @media all and (display-mode: standalone) {
-            body { -webkit-user-select: none; user-select: none; }
-        }
-    </style>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="./css/style.css">
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex overflow-hidden">
+
+<body class="bg-[#f7f8fc] text-slate-700 font-sans antialiased h-screen flex overflow-hidden">
 
     <!-- Global Loader -->
-    <div id="globalLoader" class="fixed inset-0 bg-white/80 z-[100] flex items-center justify-center hidden-view backdrop-blur-sm">
+    <div id="globalLoader"
+        class="fixed inset-0 bg-white/80 z-[100] flex items-center justify-center hidden-view backdrop-blur-sm">
         <div class="flex flex-col items-center">
             <i class="fas fa-circle-notch fa-spin text-4xl text-brand-600 mb-3"></i>
-            <p class="text-gray-600 font-medium animate-pulse text-sm" id="loaderText">Memproses data...</p>
+            <p class="text-slate-600 font-medium animate-pulse text-sm" id="loaderText">Memproses data...</p>
         </div>
     </div>
 
-    <!-- View: Login (Desain Ramping Vertikal Tanpa Tombol Download) -->
-    <div id="view-login" class="fixed inset-0 z-50 flex items-center justify-center bg-[url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center">
-        <div class="absolute inset-0 bg-gray-900/65 backdrop-blur-xs"></div>
-        <div class="relative w-[88%] max-w-[340px] px-7 py-9 m-4 bg-white rounded-3xl shadow-2xl fade-in">
-            <div class="text-center mb-6">
-                <!-- Logo Aplikasi Lingkaran Biru Ramping Sesuai Desain Awal -->
-                <div class="w-14 h-14 mx-auto mb-3 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-14 h-14 drop-shadow-sm">
-                        <circle cx="60" cy="60" r="58" fill="#e0f2fe"/>
-                        <path d="M47 34 C47 29.5 50.5 26 55 26 L65 26 C69.5 26 73 29.5 73 34 L73 38 L47 38 Z" fill="#0284c7"/>
-                        <rect x="53" y="31" width="14" height="7" rx="3.5" fill="#e0f2fe"/>
-                        <path d="M34 50 C34 43 39 38 46 38 L74 38 C81 38 86 43 86 50 L86 57 L34 57 Z" fill="#0284c7"/>
-                        <path d="M34 61 L86 61 L86 73 C86 80 81 85 74 85 L46 85 C39 85 34 80 34 73 Z" fill="#0284c7"/>
-                        <rect x="44" y="54" width="7" height="10" rx="2" fill="#ffffff"/>
-                        <rect x="69" y="54" width="7" height="10" rx="2" fill="#ffffff"/>
+    <!-- View: Login -->
+    <div id="view-login" class="fixed inset-0 z-50 flex items-center justify-center bg-[#222a3a]">
+        <div
+            class="absolute inset-0 opacity-20 bg-[radial-gradient(#e83e5e_1px,transparent_1px)] [background-size:28px_28px]">
+        </div>
+        <div class="relative w-[88%] max-w-[360px] px-8 py-9 m-4 bg-white rounded-2xl shadow-2xl fade-in">
+            <div class="text-center mb-7">
+                <div
+                    class="w-14 h-14 mx-auto mb-3.5 rounded-full bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/25">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-9 h-9">
+                        <path d="M47 34 C47 29.5 50.5 26 55 26 L65 26 C69.5 26 73 29.5 73 34 L73 38 L47 38 Z"
+                            fill="#ffffff" />
+                        <rect x="53" y="31" width="14" height="7" rx="3.5" fill="#e83e5e" />
+                        <path d="M34 50 C34 43 39 38 46 38 L74 38 C81 38 86 43 86 50 L86 57 L34 57 Z" fill="#ffffff" />
+                        <path d="M34 61 L86 61 L86 73 C86 80 81 85 74 85 L46 85 C39 85 34 80 34 73 Z" fill="#ffffff" />
+                        <rect x="44" y="54" width="7" height="10" rx="2" fill="#e83e5e" />
+                        <rect x="69" y="54" width="7" height="10" rx="2" fill="#e83e5e" />
                     </svg>
                 </div>
-                <h2 class="text-xl font-bold text-gray-800 tracking-wide">TOOLS LIFTING SE</h2>
-                <p class="text-xs text-gray-500 mt-1">Silakan masuk untuk melanjutkan</p>
+                <h2 class="text-xl tracking-wide">
+                    <span class="font-bold text-brand-600">Tools</span><span
+                        class="font-light text-slate-800">Lifting</span>
+                    <span class="text-[11px] font-semibold text-slate-400 align-top ml-0.5">SE</span>
+                </h2>
+                <p class="text-xs text-slate-400 mt-1">Masuk untuk mengelola inventaris peralatan</p>
             </div>
 
             <form id="loginForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Username</label>
+                    <label for="username" class="block text-xs font-medium text-slate-600 mb-1.5">Username</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i class="fas fa-user text-gray-400 text-sm"></i>
+                            <i class="fas fa-user text-slate-400 text-xs"></i>
                         </div>
-                        <input type="text" id="username" required value="admin" class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-brand-500 focus:border-brand-500 text-sm transition-shadow" placeholder="Masukkan username">
+                        <input type="text" id="username" required autocomplete="username"
+                            class="block w-full pl-9 pr-3 py-2.5 border border-slate-200 bg-slate-50/60 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-white text-sm outline-none transition-all"
+                            placeholder="Masukkan username">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Password</label>
+                    <label for="password" class="block text-xs font-medium text-slate-600 mb-1.5">Password</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i class="fas fa-lock text-gray-400 text-sm"></i>
+                            <i class="fas fa-lock text-slate-400 text-xs"></i>
                         </div>
-                        <input type="password" id="password" required value="admin123" class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-xl focus:ring-brand-500 focus:border-brand-500 text-sm transition-shadow" placeholder="••••••••">
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 cursor-pointer" title="Lihat / Sembunyikan Password">
-                            <i class="fas fa-eye text-sm" id="togglePasswordIcon"></i>
+                        <input type="password" id="password" required autocomplete="current-password"
+                            class="block w-full pl-9 pr-10 py-2.5 border border-slate-200 bg-slate-50/60 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 focus:bg-white text-sm outline-none transition-all"
+                            placeholder="••••••••">
+                        <button type="button" onclick="togglePasswordVisibility()"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                            title="Lihat / Sembunyikan Password">
+                            <i class="fas fa-eye text-xs" id="togglePasswordIcon"></i>
                         </button>
                     </div>
                 </div>
-                <div class="pt-2">
-                    <button type="submit" class="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-xl shadow-md shadow-brand-500/20 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all cursor-pointer">
+                <div class="pt-2 space-y-2.5">
+                    <button type="submit" id="btnSubmitLogin"
+                        class="w-full flex justify-center items-center py-2.5 px-4 rounded-xl shadow-md shadow-brand-600/20 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-600 transition-all cursor-pointer">
                         <i class="fas fa-sign-in-alt mr-2"></i> Masuk
+                    </button>
+                    <button type="button" id="btnInstallLogin" onclick="triggerInstallApp()"
+                        class="hidden-view w-full flex justify-center items-center gap-2 py-2 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-600 transition-colors cursor-pointer">
+                        <i class="fas fa-mobile-alt text-brand-600"></i>
+                        <span>Install Aplikasi di HP</span>
                     </button>
                 </div>
             </form>
 
-            <div class="mt-6 text-center text-[11px] text-gray-400">
+            <div class="mt-6 text-center text-[11px] text-slate-400">
                 &copy; <span id="currentYear"></span> Sistem Inventaris Tools Lifting SE
             </div>
         </div>
@@ -133,1546 +148,1207 @@
 
     <!-- App Container -->
     <div id="view-app" class="flex w-full h-full hidden-view">
-        
-        <!-- Sidebar (Desktop Mode Tanpa Tombol Unduh) -->
-        <aside id="sidebar" class="bg-gray-900 text-white w-64 flex-shrink-0 hidden md:flex flex-col transition-all duration-300 z-40 fixed md:relative h-full">
-            <div class="p-5 flex items-center justify-between border-b border-gray-800">
-                <div class="flex items-center gap-3">
-                    <div class="w-7 h-7 flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-full h-full">
-                            <circle cx="60" cy="60" r="58" fill="#e0f2fe"/>
-                            <path d="M47 34 C47 29.5 50.5 26 55 26 L65 26 C69.5 26 73 29.5 73 34 L73 38 L47 38 Z" fill="#0284c7"/>
-                            <rect x="53" y="31" width="14" height="7" rx="3.5" fill="#e0f2fe"/>
-                            <path d="M34 50 C34 43 39 38 46 38 L74 38 C81 38 86 43 86 50 L86 57 L34 57 Z" fill="#0284c7"/>
-                            <path d="M34 61 L86 61 L86 73 C86 80 81 85 74 85 L46 85 C39 85 34 80 34 73 Z" fill="#0284c7"/>
-                            <rect x="44" y="54" width="7" height="10" rx="2" fill="#ffffff"/>
-                            <rect x="69" y="54" width="7" height="10" rx="2" fill="#ffffff"/>
-                        </svg>
-                    </div>
-                    <span class="font-bold text-lg tracking-wide">Tools Lifting SE</span>
+
+        <!-- Sidebar (Desktop - Gaya PowerPixel Dark Navy) -->
+        <aside id="sidebar"
+            class="pp-sidebar text-slate-300 w-60 flex-shrink-0 hidden md:flex flex-col z-40 relative h-full">
+            <!-- Brand Header -->
+            <div class="h-16 px-5 flex items-center gap-2.5 flex-shrink-0">
+                <div
+                    class="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-brand-600/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="w-5 h-5">
+                        <path d="M47 34 C47 29.5 50.5 26 55 26 L65 26 C69.5 26 73 29.5 73 34 L73 38 L47 38 Z"
+                            fill="#ffffff" />
+                        <rect x="53" y="31" width="14" height="7" rx="3.5" fill="#e83e5e" />
+                        <path d="M34 50 C34 43 39 38 46 38 L74 38 C81 38 86 43 86 50 L86 57 L34 57 Z" fill="#ffffff" />
+                        <path d="M34 61 L86 61 L86 73 C86 80 81 85 74 85 L46 85 C39 85 34 80 34 73 Z" fill="#ffffff" />
+                        <rect x="44" y="54" width="7" height="10" rx="2" fill="#e83e5e" />
+                        <rect x="69" y="54" width="7" height="10" rx="2" fill="#e83e5e" />
+                    </svg>
                 </div>
+                <span class="text-[17px] tracking-wide truncate">
+                    <span class="font-bold text-brand-600">Tools</span><span
+                        class="font-light text-white">Lifting</span>
+                </span>
             </div>
-            
-            <div class="p-4 flex items-center justify-between gap-3 bg-gray-800/50 border-b border-gray-800">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center text-sm font-bold shadow-lg shadow-brand-500/20 flex-shrink-0">
-                        <span id="userInitial">A</span>
-                    </div>
-                    <div class="overflow-hidden">
-                        <p class="text-sm font-medium truncate" id="userNameDisplay">Admin</p>
-                        <p class="text-xs text-brand-400 truncate flex items-center gap-1">
-                            <i class="fas fa-circle text-[8px] text-green-400"></i> Online
-                        </p>
-                    </div>
-                </div>
-                <button onclick="logout()" class="text-red-400 hover:text-white hover:bg-red-500/20 p-2 rounded-lg transition-colors cursor-pointer flex-shrink-0" title="Logout">
-                    <i class="fas fa-sign-out-alt text-base"></i>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 py-3 space-y-0.5 overflow-y-auto">
+                <p class="px-5 pt-3 pb-2 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Menu</p>
+
+                <a href="#" onclick="navigate('dashboard'); return false;" id="nav-dashboard"
+                    class="nav-item pp-nav-item active flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-300">
+                    <i class="fas fa-th-large w-4 text-center text-xs"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="navigate('barang'); return false;" id="nav-barang"
+                    class="nav-item pp-nav-item flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-400">
+                    <i class="fas fa-boxes w-4 text-center text-xs"></i>
+                    <span>Data Barang</span>
+                </a>
+                <a href="#" onclick="navigate('masuk'); return false;" id="nav-masuk"
+                    class="nav-item pp-nav-item flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-400">
+                    <i class="fas fa-arrow-down w-4 text-center text-xs"></i>
+                    <span>Barang Masuk</span>
+                </a>
+                <a href="#" onclick="navigate('keluar'); return false;" id="nav-keluar"
+                    class="nav-item pp-nav-item flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-400">
+                    <i class="fas fa-arrow-up w-4 text-center text-xs"></i>
+                    <span>Barang Keluar</span>
+                </a>
+
+                <p class="px-5 pt-6 pb-2 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Inspeksi
+                </p>
+
+                <a href="#" onclick="navigate('inspeksi'); return false;" id="nav-inspeksi"
+                    class="nav-item pp-nav-item flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-400">
+                    <i class="fas fa-clipboard-check w-4 text-center text-xs"></i>
+                    <span>Inspeksi Unit</span>
+                </a>
+                <a href="#" onclick="navigate('master-unit'); return false;" id="nav-master-unit"
+                    class="nav-item pp-nav-item flex items-center gap-3 px-5 py-2.5 text-[13px] text-slate-400">
+                    <i class="fas fa-truck-moving w-4 text-center text-xs"></i>
+                    <span>Master Unit</span>
+                </a>
+
+                <p class="px-5 pt-6 pb-2 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Kategori
+                    Tools</p>
+
+                <button type="button" data-quick-filter="cat:Sling"
+                    class="quick-filter-item pp-nav-item w-full text-left flex items-center gap-3 px-5 py-2 text-[13px] text-slate-400 cursor-pointer">
+                    <i class="fas fa-link w-4 text-center text-xs"></i>
+                    <span>Sling</span>
+                </button>
+                <button type="button" data-quick-filter="cat:Shackle"
+                    class="quick-filter-item pp-nav-item w-full text-left flex items-center gap-3 px-5 py-2 text-[13px] text-slate-400 cursor-pointer">
+                    <i class="fas fa-ring w-4 text-center text-xs"></i>
+                    <span>Shackle</span>
+                </button>
+                <button type="button" data-quick-filter="cat:PPE"
+                    class="quick-filter-item pp-nav-item w-full text-left flex items-center gap-3 px-5 py-2 text-[13px] text-slate-400 cursor-pointer">
+                    <i class="fas fa-hard-hat w-4 text-center text-xs"></i>
+                    <span>PPE / APD</span>
+                </button>
+                <button type="button" data-quick-filter="cat:Lainnya"
+                    class="quick-filter-item pp-nav-item w-full text-left flex items-center gap-3 px-5 py-2 text-[13px] text-slate-400 cursor-pointer">
+                    <i class="fas fa-layer-group w-4 text-center text-xs"></i>
+                    <span>Lainnya</span>
+                </button>
+                <button type="button" data-quick-filter="stock:low"
+                    class="quick-filter-item pp-nav-item w-full text-left flex items-center justify-between gap-2 px-5 py-2 text-[13px] text-slate-400 cursor-pointer">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-exclamation-triangle w-4 text-center text-xs"></i>
+                        <span>Stok Kritis</span>
+                    </span>
+                    <span id="sidebarLowStockBadge"
+                        class="hidden-view px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-brand-600 text-white leading-none">0</span>
+                </button>
+            </nav>
+
+            <!-- Tombol Install PWA (Sidebar) -->
+            <div id="btnInstallSidebar" class="hidden-view px-4 pb-3 flex-shrink-0">
+                <button type="button" onclick="triggerInstallApp()"
+                    class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-brand-600/15 hover:bg-brand-600/25 border border-brand-600/30 text-xs font-semibold text-white transition-colors cursor-pointer">
+                    <i class="fas fa-download text-brand-500 text-[11px]"></i>
+                    <span>Install Aplikasi</span>
                 </button>
             </div>
 
-            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                <a href="#" onclick="navigate('dashboard'); return false;" id="nav-dashboard" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors bg-gray-800 text-white">
-                    <i class="fas fa-home w-5 text-center"></i> Dashboard
-                </a>
-                <div class="pt-4 pb-1">
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Master Data</p>
+            <!-- User Footer -->
+            <div class="px-4 py-3.5 border-t border-white/10 flex items-center justify-between gap-2.5 flex-shrink-0">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div
+                        class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                        <span id="userInitial">A</span>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-medium text-white truncate" id="userNameDisplay">Admin</p>
+                        <p class="text-[10px] text-emerald-400 truncate flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Online
+                        </p>
+                    </div>
                 </div>
-                <a href="#" onclick="navigate('barang'); return false;" id="nav-barang" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="fas fa-box w-5 text-center"></i> Data Barang
-                </a>
-                <div class="pt-4 pb-1">
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Transaksi</p>
-                </div>
-                <a href="#" onclick="navigate('masuk'); return false;" id="nav-masuk" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="fas fa-arrow-right-to-bracket w-5 text-center text-green-400"></i> Barang Masuk
-                </a>
-                <a href="#" onclick="navigate('keluar'); return false;" id="nav-keluar" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors">
-                    <i class="fas fa-arrow-right-from-bracket w-5 text-center text-red-400"></i> Barang Keluar
-                </a>
-            </nav>
+                <button onclick="logout()"
+                    class="text-slate-400 hover:text-brand-500 p-1.5 rounded-lg transition-colors cursor-pointer flex-shrink-0"
+                    title="Logout">
+                    <i class="fas fa-sign-out-alt text-sm"></i>
+                </button>
+            </div>
         </aside>
 
         <!-- Main Content Area -->
         <main class="flex-1 flex flex-col h-full overflow-hidden relative w-full pb-16 md:pb-0">
-            <!-- Header Atas: Bersih Tanpa Burger & Tanpa Tombol Unduh -->
-            <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6 shadow-xs z-10">
-                <div class="flex items-center">
-                    <h1 class="text-lg sm:text-xl font-bold text-gray-800 truncate" id="pageTitle">Dashboard</h1>
+            <!-- Top Header Bar (Bersih & Minimalis seperti referensi) -->
+            <header
+                class="bg-[#f7f8fc] md:bg-white/90 md:backdrop-blur-sm border-b border-[#eef0f6] h-16 flex items-center justify-between px-4 sm:px-7 flex-shrink-0 z-10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <h1 class="text-xl sm:text-[22px] font-normal text-slate-600 tracking-tight truncate"
+                        id="pageTitle">Dashboard</h1>
+                    <div
+                        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-[#e6e9f2] rounded-full text-[11px] font-medium text-slate-500 shadow-sm">
+                        <i class="far fa-calendar text-slate-400 text-[10px]"></i>
+                        <span id="headerDateBadge">--/--/----</span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Tombol Sinkronisasi -->
-                    <button onclick="forceRefreshCurrentView()" class="text-gray-400 hover:text-brand-600 transition-colors p-2 rounded-lg hover:bg-gray-100 cursor-pointer flex items-center" title="Muat Ulang Data">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" onclick="forceRefreshCurrentView()"
+                        class="text-slate-400 hover:text-slate-700 transition-colors w-9 h-9 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-center"
+                        title="Muat Ulang Data">
                         <i class="fas fa-sync-alt text-sm" id="syncIconHeader"></i>
                     </button>
-                    <!-- Tombol Logout di Atas (Hanya tampil di mode HP, di desktop disembunyikan karena sudah ada di sidebar kiri) -->
-                    <button onclick="logout()" class="md:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer" title="Logout">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>Logout</span>
+                    <button type="button" id="btnNotifStok" onclick="openModalNotifStok()"
+                        class="relative text-slate-400 hover:text-slate-700 transition-colors w-9 h-9 rounded-lg hover:bg-slate-100 cursor-pointer flex items-center justify-center"
+                        title="Peringatan Stok Kritis">
+                        <i class="far fa-bell text-[15px]"></i>
+                        <span id="notifDot"
+                            class="hidden-view absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-600 ring-2 ring-white"></span>
                     </button>
+                    <button type="button" onclick="downloadDataCSV()"
+                        class="hidden sm:flex text-slate-400 hover:text-slate-700 transition-colors w-9 h-9 rounded-lg hover:bg-slate-100 cursor-pointer items-center justify-center"
+                        title="Export Data CSV">
+                        <i class="fas fa-file-export text-sm"></i>
+                    </button>
+                    <div class="hidden sm:flex items-center pl-2 ml-1 border-l border-slate-200">
+                        <div class="w-8 h-8 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shadow-sm"
+                            id="headerAvatarInitial">A</div>
+                    </div>
                 </div>
             </header>
 
             <!-- Scrollable Content -->
-            <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc]" id="mainContent">
-                
-                <!-- View: Dashboard -->
-                <div id="content-dashboard" class="content-section fade-in">
-                    <div class="mb-4 sm:mb-6">
-                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 tracking-tight">Ringkasan Hari Ini</h2>
-                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Pantau metrik utama dari pergerakan inventaris Anda.</p>
-                    </div>
+            <div class="flex-1 overflow-y-auto px-2 pt-2.5 pb-2 sm:p-6 lg:p-7 bg-[#f7f8fc]" id="mainContent">
 
-                    <!-- Stat Cards Grid: 3 Sejajar Horizontal di Mobile & Desktop -->
-                    <div class="grid grid-cols-3 gap-2 sm:gap-4 md:gap-5 mb-6">
-                        <!-- Card 1: Total Macam -->
-                        <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 md:p-6 relative overflow-hidden border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] flex flex-col justify-between">
-                            <div class="absolute -top-10 -right-10 w-24 sm:w-32 h-24 sm:h-32 bg-blue-50/50 rounded-full pointer-events-none"></div>
-                            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-4 relative z-10">
-                                <div class="w-7 h-7 sm:w-9 sm:h-9 md:w-11 md:h-11 bg-blue-100 text-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center text-xs sm:text-base md:text-lg flex-shrink-0">
-                                    <i class="fas fa-layer-group"></i>
-                                </div>
-                                <span class="px-1.5 sm:px-2.5 py-0.5 bg-blue-50 text-blue-600 text-[9px] sm:text-xs font-semibold rounded-full border border-blue-100 truncate">Macam</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h3 class="text-2xl sm:text-4xl md:text-5xl font-black text-gray-800 mb-0.5 sm:mb-1 tracking-tight" id="stat-total-barang">0</h3>
-                                <p class="text-[10px] sm:text-xs md:text-sm text-gray-500 font-medium truncate">Total Barang</p>
-                            </div>
-                        </div>
+                <!-- View: Dashboard (Layout Presisi Gaya PowerPixel) -->
+                <div id="content-dashboard" class="content-section fade-in max-w-[1440px] mx-auto">
 
-                        <!-- Card 2: Inbound -->
-                        <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 md:p-6 relative overflow-hidden border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] flex flex-col justify-between">
-                            <div class="absolute -top-10 -right-10 w-24 sm:w-32 h-24 sm:h-32 bg-emerald-50/50 rounded-full pointer-events-none"></div>
-                            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-4 relative z-10">
-                                <div class="w-7 h-7 sm:w-9 sm:h-9 md:w-11 md:h-11 bg-emerald-100 text-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center text-xs sm:text-base md:text-lg flex-shrink-0">
-                                    <i class="fas fa-dolly"></i>
-                                </div>
-                                <span class="px-1.5 sm:px-2.5 py-0.5 bg-emerald-50 text-emerald-600 text-[9px] sm:text-xs font-semibold rounded-full border border-emerald-100 truncate">Inbound</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h3 class="text-2xl sm:text-4xl md:text-5xl font-black text-gray-800 mb-0.5 sm:mb-1 tracking-tight" id="stat-total-masuk">0</h3>
-                                <p class="text-[10px] sm:text-xs md:text-sm text-gray-500 font-medium truncate">Trx Masuk</p>
-                            </div>
-                        </div>
-
-                        <!-- Card 3: Outbound -->
-                        <div class="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-5 md:p-6 relative overflow-hidden border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] flex flex-col justify-between">
-                            <div class="absolute -top-10 -right-10 w-24 sm:w-32 h-24 sm:h-32 bg-rose-50/50 rounded-full pointer-events-none"></div>
-                            <div class="flex items-center justify-between gap-1 mb-2 sm:mb-4 relative z-10">
-                                <div class="w-7 h-7 sm:w-9 sm:h-9 md:w-11 md:h-11 bg-rose-100 text-rose-500 rounded-lg sm:rounded-xl flex items-center justify-center text-xs sm:text-base md:text-lg flex-shrink-0">
-                                    <i class="fas fa-shopping-cart"></i>
-                                </div>
-                                <span class="px-1.5 sm:px-2.5 py-0.5 bg-rose-50 text-rose-600 text-[9px] sm:text-xs font-semibold rounded-full border border-rose-100 truncate">Outbound</span>
-                            </div>
-                            <div class="relative z-10">
-                                <h3 class="text-2xl sm:text-4xl md:text-5xl font-black text-gray-800 mb-0.5 sm:mb-1 tracking-tight" id="stat-total-keluar">0</h3>
-                                <p class="text-[10px] sm:text-xs md:text-sm text-gray-500 font-medium truncate">Trx Keluar</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Charts Area -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] lg:col-span-2">
-                            <div class="flex justify-between items-start mb-5">
+                    <!-- Row 1: 2x2 KPI Grid (Kiri) + Smooth Spline Line Chart (Kanan) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-5">
+                        <!-- 2x2 KPI Cards -->
+                        <div class="xl:col-span-5 grid grid-cols-2 gap-4">
+                            <!-- KPI 1: Total Jenis Tools -->
+                            <div class="pp-card p-5 flex flex-col justify-between min-h-[146px] cursor-pointer hover:border-slate-300 transition-colors"
+                                onclick="navigate('barang')">
                                 <div>
-                                    <h3 class="text-base sm:text-lg font-bold text-gray-800">Tren Aktivitas Inventaris</h3>
-                                    <p class="text-xs text-gray-500 mt-0.5">Statistik barang masuk & keluar (7 Hari Terakhir)</p>
+                                    <p class="text-[13px] text-slate-400 font-medium">Total Jenis Tools</p>
+                                    <h3 class="text-2xl sm:text-[28px] font-bold text-slate-800 mt-1.5 tracking-tight"
+                                        id="stat-total-barang">0</h3>
+                                </div>
+                                <div class="mt-4">
+                                    <p class="text-xs font-semibold text-emerald-500 flex items-center gap-1"
+                                        id="stat-barang-delta">
+                                        <i class="fas fa-circle text-[6px]"></i> <span>Master aktif</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Terdaftar di database</p>
                                 </div>
                             </div>
-                            <div class="relative h-64 w-full">
+
+                            <!-- KPI 2: Total Unit Stok -->
+                            <div class="pp-card p-5 flex flex-col justify-between min-h-[146px] cursor-pointer hover:border-slate-300 transition-colors"
+                                onclick="navigate('barang')">
+                                <div>
+                                    <p class="text-[13px] text-slate-400 font-medium">Total Unit Stok</p>
+                                    <h3 class="text-2xl sm:text-[28px] font-bold text-slate-800 mt-1.5 tracking-tight"
+                                        id="stat-total-unit">0</h3>
+                                </div>
+                                <div class="mt-4">
+                                    <p class="text-xs font-semibold text-slate-500 flex items-center gap-1"
+                                        id="stat-unit-delta">
+                                        <i class="fas fa-minus text-[9px]"></i> <span>0 unit</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Selisih bersih 7 hari</p>
+                                </div>
+                            </div>
+
+                            <!-- KPI 3: Perlu Restock -->
+                            <div class="pp-card p-5 flex flex-col justify-between min-h-[146px] cursor-pointer hover:border-brand-100 transition-colors"
+                                onclick="applyQuickFilter('stock:low')">
+                                <div>
+                                    <p class="text-[13px] text-slate-400 font-medium">Perlu Restock</p>
+                                    <h3 class="text-2xl sm:text-[28px] font-bold text-slate-800 mt-1.5 tracking-tight"
+                                        id="stat-low-stock">0</h3>
+                                </div>
+                                <div class="mt-4">
+                                    <p class="text-xs font-semibold text-emerald-500 flex items-center gap-1"
+                                        id="stat-low-delta">
+                                        <i class="fas fa-check-circle text-[10px]"></i> <span>0 habis</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Barang stok &lt; 5 unit</p>
+                                </div>
+                            </div>
+
+                            <!-- KPI 4: Ketersediaan -->
+                            <div class="pp-card p-5 flex flex-col justify-between min-h-[146px]">
+                                <div>
+                                    <p class="text-[13px] text-slate-400 font-medium">Ketersediaan</p>
+                                    <h3 class="text-2xl sm:text-[28px] font-bold text-slate-800 mt-1.5 tracking-tight"
+                                        id="stat-health-rate">0%</h3>
+                                </div>
+                                <div class="mt-4">
+                                    <p class="text-xs font-semibold text-emerald-500 flex items-center gap-1"
+                                        id="stat-growth-delta">
+                                        <i class="fas fa-caret-up text-sm leading-none"></i> <span>0 trx</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Aktivitas 7 hari terakhir</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Aktivitas Inventaris (Spline Dual-Line Chart) -->
+                        <div class="xl:col-span-7 pp-card p-5 sm:p-6 flex flex-col justify-between">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="text-[15px] font-medium text-slate-500">Aktivitas Inventaris</h3>
+                                    <div class="flex flex-wrap items-center gap-6 mt-3">
+                                        <div>
+                                            <p class="text-[11px] text-slate-400">Masuk (7 Hari)</p>
+                                            <p class="text-xl font-bold text-slate-800 flex items-center gap-2 mt-0.5">
+                                                <span class="w-2 h-2 rounded-full bg-brand-600 inline-block"></span>
+                                                <span id="chart-stat-in">0</span>
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[11px] text-slate-400">Keluar (7 Hari)</p>
+                                            <p class="text-xl font-bold text-slate-400 flex items-center gap-2 mt-0.5">
+                                                <span class="w-2 h-2 rounded-full bg-slate-300 inline-block"></span>
+                                                <span id="chart-stat-out">0</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <span id="chart-trend-badge"
+                                        class="hidden-view px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600">0%</span>
+                                    <div class="inline-flex bg-slate-100 p-0.5 rounded-lg text-[11px]">
+                                        <button type="button" id="btnChartModeQty" onclick="setChartMode('qty')"
+                                            class="pp-tab-btn active px-2.5 py-1 rounded-md text-slate-500 cursor-pointer">Unit</button>
+                                        <button type="button" id="btnChartModeCount" onclick="setChartMode('count')"
+                                            class="pp-tab-btn px-2.5 py-1 rounded-md text-slate-500 cursor-pointer">Trx</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="relative h-52 sm:h-56 w-full mt-4">
                                 <canvas id="trendChart"></canvas>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)]">
-                            <div class="mb-4">
-                                <h3 class="text-base sm:text-lg font-bold text-gray-800">Rasio Transaksi</h3>
-                                <p class="text-xs text-gray-500 mt-0.5">Perbandingan total aktivitas</p>
+                    <!-- Row 2: Tabel Tools Paling Aktif (Kiri) + Colorful Donut Chart (Kanan) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                        <!-- Card: Tools Paling Aktif -->
+                        <div class="xl:col-span-8 pp-card overflow-hidden flex flex-col">
+                            <div class="px-5 sm:px-6 pt-5 pb-4 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <h3 class="text-[15px] font-medium text-slate-500" id="dashTableTitle">Tools Paling
+                                        Aktif</h3>
+                                    <div class="inline-flex bg-slate-100 p-0.5 rounded-lg text-[11px]">
+                                        <button type="button" id="btnDashTabTop" onclick="setDashTableTab('top')"
+                                            class="pp-tab-btn active px-2.5 py-1 rounded-md text-slate-500 cursor-pointer">Aktif</button>
+                                        <button type="button" id="btnDashTabLow" onclick="setDashTableTab('low')"
+                                            class="pp-tab-btn px-2.5 py-1 rounded-md text-slate-500 cursor-pointer">Stok
+                                            Menipis</button>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="downloadDataCSV()"
+                                    class="text-xs font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                                    <span>Export</span>
+                                    <i class="fas fa-long-arrow-alt-right text-[11px]"></i>
+                                </button>
                             </div>
-                            <div class="relative h-48 w-full flex justify-center items-center">
+                            <div class="overflow-x-auto flex-1">
+                                <table class="mobile-fit-table w-full min-w-full">
+                                    <thead class="border-y border-[#eef0f6] bg-[#fafbfe]">
+                                        <tr>
+                                            <th
+                                                class="px-3 sm:px-6 py-2.5 sm:py-3 text-left text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                                Nama Tools</th>
+                                            <th
+                                                class="hidden sm:table-cell px-4 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                                Kategori</th>
+                                            <th
+                                                class="hidden sm:table-cell px-4 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                                Terakhir Trx</th>
+                                            <th
+                                                class="hidden sm:table-cell px-4 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                                Pergerakan</th>
+                                            <th
+                                                class="w-[78px] sm:w-auto px-3 sm:px-6 py-2.5 sm:py-3 text-right text-[10px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                                Stok</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tableBodyDashTools"
+                                        class="divide-y divide-[#f1f3f8] text-xs sm:text-[13px]"></tbody>
+                                </table>
+                            </div>
+                            <div id="emptyStateDashTools" class="hidden-view p-8 text-center">
+                                <p class="text-xs text-slate-400">Belum ada data peralatan untuk ditampilkan.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Distribusi Kategori (Colorful Donut Chart) -->
+                        <div class="xl:col-span-4 pp-card p-5 sm:p-6 flex flex-col justify-between">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-[15px] font-medium text-slate-500">Distribusi Kategori</h3>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Proporsi unit stok saat ini</p>
+                                </div>
+                                <button type="button" onclick="navigate('barang')"
+                                    class="text-slate-300 hover:text-slate-500 p-1 cursor-pointer"
+                                    title="Lihat Semua Barang">
+                                    <i class="fas fa-ellipsis-v text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="relative h-52 w-full flex justify-center items-center my-3">
                                 <canvas id="ratioChart"></canvas>
-                                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-3">
-                                    <span class="text-[11px] text-gray-400 font-medium">Total Trx</span>
-                                    <span class="text-2xl font-bold text-gray-800" id="chart-total-center">0</span>
+                                <div
+                                    class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                    <span class="text-xl font-bold text-slate-800 tracking-tight"
+                                        id="donut-highlight-val">0</span>
+                                    <span class="text-[11px] text-slate-400 font-medium"
+                                        id="donut-highlight-label">Total Unit</span>
                                 </div>
                             </div>
-                            <div class="flex justify-center gap-6 mt-6">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-[#00d294]"></span>
-                                    <span class="text-xs sm:text-sm text-gray-600 font-medium">Inbound</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-[#ff7a8a]"></span>
-                                    <span class="text-xs sm:text-sm text-gray-600 font-medium">Outbound</span>
-                                </div>
-                            </div>
+
+                            <div id="donutLegendContainer" class="space-y-2 mt-2"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- View: Data Barang -->
-                <div id="content-barang" class="content-section hidden-view fade-in flex flex-col h-full">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 shrink-0">
-                        <div class="relative w-full sm:w-64">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-search text-gray-400 text-xs"></i>
+                <div id="content-barang"
+                    class="content-section hidden-view fade-in flex flex-col h-full max-w-[1440px] mx-auto">
+                    <div
+                        class="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center mb-2.5 sm:mb-4 gap-2 sm:gap-3 shrink-0">
+                        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <div class="relative w-full sm:w-64">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-slate-400 text-xs"></i>
+                                </div>
+                                <input type="text" id="searchBarang" placeholder="Cari kode/nama..."
+                                    class="block w-full pl-9 pr-3 py-2 border border-[#e6e9f2] rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm bg-white outline-none">
                             </div>
-                            <input type="text" id="searchBarang" placeholder="Cari kode/nama..." class="block w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm bg-white">
+                            <div id="activeBarangFilterBar"
+                                class="hidden-view inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-medium">
+                                <i class="fas fa-filter text-[10px]"></i>
+                                <span id="activeBarangFilterLabel"></span>
+                                <button type="button" id="btnClearBarangFilter" onclick="clearQuickFilter()"
+                                    class="text-brand-600 hover:text-brand-900 cursor-pointer ml-0.5"
+                                    title="Hapus Filter">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="flex w-full sm:w-auto gap-2">
-                            <button onclick="downloadDataCSV()" class="flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
-                                <i class="fas fa-file-excel"></i> Export CSV
+                            <button onclick="downloadDataCSV()"
+                                class="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-600 border border-[#e6e9f2] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 shadow-sm cursor-pointer">
+                                <i class="fas fa-file-excel text-emerald-500"></i> Export CSV
                             </button>
-                            <button onclick="openModalBarang()" class="flex-1 sm:flex-none bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+                            <button onclick="openModalBarang()"
+                                class="flex-1 sm:flex-none bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm shadow-brand-600/20 cursor-pointer">
                                 <i class="fas fa-plus"></i> Tambah
                             </button>
                         </div>
                     </div>
 
-                    <!-- Tabel dengan whitespace-nowrap memanjang ke samping & mepet ke bawah -->
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden flex flex-col flex-1 min-h-[calc(100vh-210px)] sm:min-h-[calc(100vh-190px)]">
-                        <div class="overflow-x-auto overflow-y-auto flex-1 max-h-[calc(100vh-265px)] sm:max-h-[calc(100vh-245px)] relative">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50 sticky top-0 z-10 shadow-xs">
+                    <div class="pp-card overflow-hidden flex flex-col flex-1 min-h-0">
+                        <div class="overflow-x-auto overflow-y-auto flex-1 min-h-0 relative">
+                            <table class="mobile-fit-table w-full min-w-full divide-y divide-[#eef0f6]">
+                                <thead class="bg-[#fafbfe] sticky top-0 z-10 border-b border-[#eef0f6]">
                                     <tr>
-                                        <th scope="col" onclick="sortBarang('kode', 'string')" class="px-3 sm:px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-200 select-none transition-colors group">
-                                            <div class="flex items-center gap-1">KODE <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon" id="sortIcon-kode"></i></div>
+                                        <th scope="col" onclick="sortBarang('kode')"
+                                            class="w-[56px] md:w-auto px-2 sm:px-5 py-2.5 sm:py-3 text-left text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-100 select-none transition-colors group">
+                                            <div class="flex items-center gap-1">KODE <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon"
+                                                    id="sortIcon-kode"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortBarang('nama', 'string')" class="px-3 sm:px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-200 select-none transition-colors group">
-                                            <div class="flex items-center gap-1">NAMA BARANG <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon" id="sortIcon-nama"></i></div>
+                                        <th scope="col" onclick="sortBarang('nama')"
+                                            class="px-2 sm:px-5 py-2.5 sm:py-3 text-left text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-100 select-none transition-colors group">
+                                            <div class="flex items-center gap-1">NAMA BARANG <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon"
+                                                    id="sortIcon-nama"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortBarang('kategori', 'string')" class="hidden md:table-cell px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-200 select-none transition-colors group">
-                                            <div class="flex items-center gap-1">KATEGORI <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon" id="sortIcon-kategori"></i></div>
+                                        <th scope="col" onclick="sortBarang('kategori')"
+                                            class="hidden md:table-cell px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-100 select-none transition-colors group">
+                                            <div class="flex items-center gap-1">KATEGORI <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon"
+                                                    id="sortIcon-kategori"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortBarang('stok', 'number')" class="px-3 sm:px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-200 select-none transition-colors group">
-                                            <div class="flex items-center gap-1"><span class="md:hidden">QTY</span><span class="hidden md:inline">STOK</span> <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon" id="sortIcon-stok"></i></div>
+                                        <th scope="col" onclick="sortBarang('stok')"
+                                            class="w-[58px] md:w-auto px-2 sm:px-5 py-2.5 sm:py-3 text-center md:text-left text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-100 select-none transition-colors group">
+                                            <div class="flex items-center justify-center md:justify-start gap-1"><span
+                                                    class="md:hidden">QTY</span><span
+                                                    class="hidden md:inline">STOK</span> <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon"
+                                                    id="sortIcon-stok"></i></div>
                                         </th>
-                                        <th scope="col" class="hidden md:table-cell px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap">SATUAN</th>
-                                        <th scope="col" class="hidden md:table-cell px-5 py-3 text-center text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap">AKSI</th>
+                                        <th scope="col"
+                                            class="hidden md:table-cell px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                            SATUAN</th>
+                                        <th scope="col"
+                                            class="hidden md:table-cell px-5 py-3 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                            AKSI</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tableBodyBarang" class="bg-white divide-y divide-gray-200">
-                                </tbody>
-                                <tfoot id="tableFootBarang" class="bg-gray-100 font-semibold text-gray-800 border-t-2 border-gray-300">
+                                <tbody id="tableBodyBarang" class="bg-white divide-y divide-[#f1f3f8]"></tbody>
+                                <tfoot id="tableFootBarang"
+                                    class="bg-[#fafbfe] font-semibold text-slate-700 border-t border-[#e6e9f2]">
                                     <tr>
-                                        <td colspan="2" class="px-3 sm:px-5 py-3 text-left text-xs uppercase tracking-wider font-bold whitespace-nowrap">TOTAL</td>
-                                        <td class="hidden md:table-cell px-5 py-3 text-left text-xs font-bold text-brand-700 whitespace-nowrap" id="footTotalJenis">0 Jenis</td>
-                                        <td class="px-3 sm:px-5 py-3 text-left text-base font-extrabold text-gray-900 whitespace-nowrap" id="footTotalStok">0</td>
-                                        <td colspan="2" class="hidden md:table-cell px-5 py-3 text-xs text-gray-500 font-normal whitespace-nowrap">Unit Tools</td>
+                                        <td colspan="2"
+                                            class="px-2 sm:px-5 py-2.5 sm:py-3 text-left text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-slate-500 whitespace-nowrap">
+                                            TOTAL</td>
+                                        <td class="hidden md:table-cell px-5 py-3 text-left text-xs font-bold text-brand-600 whitespace-nowrap"
+                                            id="footTotalJenis">0 Jenis</td>
+                                        <td class="px-2 sm:px-5 py-2.5 sm:py-3 text-center md:text-left text-sm sm:text-base font-extrabold text-slate-800 whitespace-nowrap"
+                                            id="footTotalStok">0</td>
+                                        <td colspan="2"
+                                            class="hidden md:table-cell px-5 py-3 text-xs text-slate-400 font-normal whitespace-nowrap">
+                                            Unit Tools</td>
                                     </tr>
                                 </tfoot>
                             </table>
                         </div>
-                        
-                        <!-- Ringkasan Tools di Bagian Bawah Tabel -->
-                        <div id="categorySummaryBar" class="bg-gray-50 p-4 border-t border-gray-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs shrink-0">
+
+                        <div id="categorySummaryBar"
+                            class="bg-[#fafbfe] px-3 py-2.5 sm:p-3.5 border-t border-[#eef0f6] flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-xs shrink-0">
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-gray-700"><i class="fas fa-boxes text-brand-600 mr-1"></i> Total Semua Tools:</span>
-                                <span id="summaryGrandTotal" class="px-3 py-1 bg-brand-600 text-white font-bold rounded-lg text-xs sm:text-sm shadow-xs">0 Tools</span>
-                                <span id="summaryTotalTipe" class="px-2.5 py-1 bg-gray-200 text-gray-700 font-semibold rounded-lg text-xs">(0 Jenis Tipe)</span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2" id="categoryBadgesContainer">
+                                <span class="font-semibold text-slate-600"><i
+                                        class="fas fa-boxes text-brand-600 mr-1"></i> Total Semua Tools:</span>
+                                <span id="summaryGrandTotal"
+                                    class="px-2.5 py-1 bg-brand-600 text-white font-bold rounded-lg text-xs shadow-sm">0
+                                    Tools</span>
+                                <span id="summaryTotalTipe"
+                                    class="px-2.5 py-1 bg-slate-200/70 text-slate-600 font-medium rounded-lg text-xs">(0
+                                    Jenis Tipe)</span>
                             </div>
                         </div>
 
                         <div id="emptyStateBarang" class="hidden-view p-8 text-center">
-                            <div class="text-gray-400 mb-2"><i class="fas fa-folder-open text-4xl"></i></div>
-                            <p class="text-gray-500 text-xs">Belum ada data barang.</p>
+                            <div class="text-slate-300 mb-2"><i class="fas fa-folder-open text-4xl"></i></div>
+                            <p class="text-slate-400 text-xs">Belum ada data barang yang sesuai.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Modal: Form Barang -->
                 <div id="modalBarang" class="fixed inset-0 z-[60] flex items-center justify-center hidden-view">
-                    <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-xs" onclick="closeModal('modalBarang')"></div>
-                    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md m-4 flex flex-col max-h-[90vh]">
-                        <div class="flex items-center justify-between p-5 border-b border-gray-100">
-                            <h3 class="text-base font-bold text-gray-800" id="modalTitleBarang">Tambah Data Barang</h3>
-                            <button onclick="closeModal('modalBarang')" class="text-gray-400 hover:text-gray-600 cursor-pointer">
+                    <div class="absolute inset-0 bg-[#222a3a]/50 backdrop-blur-sm" onclick="closeModal('modalBarang')">
+                    </div>
+                    <div
+                        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md m-4 flex flex-col max-h-[90vh]">
+                        <div class="flex items-center justify-between p-5 border-b border-[#eef0f6]">
+                            <h3 class="text-base font-bold text-slate-800" id="modalTitleBarang">Tambah Data Barang</h3>
+                            <button onclick="closeModal('modalBarang')"
+                                class="text-slate-400 hover:text-slate-600 cursor-pointer">
                                 <i class="fas fa-times text-lg"></i>
                             </button>
                         </div>
                         <div class="p-5 overflow-y-auto">
                             <form id="formBarang" class="space-y-3.5">
-                                <div class="bg-blue-50 text-blue-700 text-[11px] p-3 rounded-xl flex items-start gap-2">
+                                <div
+                                    class="bg-brand-50 text-brand-700 text-[11px] p-3 rounded-xl flex items-start gap-2 border border-brand-100">
                                     <i class="fas fa-info-circle mt-0.5"></i>
-                                    <span>Kode Barang dapat disesuaikan atau diubah kapan saja. Data akan otomatis disinkronkan ke database.</span>
+                                    <span>Kode Barang dapat diubah saat edit; riwayat transaksi terkait akan ikut
+                                        diperbarui otomatis.</span>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Kode Barang *</label>
-                                    <input type="text" id="fKode" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm font-semibold uppercase" placeholder="Contoh: TL-001">
+                                    <label for="fKode" class="block text-xs font-semibold text-slate-700 mb-1">Kode
+                                        Barang *</label>
+                                    <input type="text" id="fKode" required
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm font-semibold uppercase outline-none"
+                                        placeholder="Contoh: TL-001">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Barang *</label>
-                                    <input type="text" id="fNama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm" placeholder="Contoh: Webbing Sling 3 Ton">
+                                    <label for="fNama" class="block text-xs font-semibold text-slate-700 mb-1">Nama
+                                        Barang *</label>
+                                    <input type="text" id="fNama" required
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                        placeholder="Contoh: Webbing Sling 3 Ton">
                                 </div>
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kategori *</label>
-                                        <select id="fKategori" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm">
+                                        <label for="fKategori"
+                                            class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                                        <select id="fKategori" required
+                                            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none">
                                             <option value="">Pilih...</option>
                                             <option value="Sling">Sling</option>
                                             <option value="Shackle">Shackle</option>
-                                            <option value="Hoist">Hoist</option>
                                             <option value="PPE">PPE / APD</option>
                                             <option value="Lainnya">Lainnya</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-700 mb-1">Satuan *</label>
-                                        <input type="text" id="fSatuan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm" placeholder="Pcs, Unit, dll">
+                                        <label for="fSatuan"
+                                            class="block text-xs font-semibold text-slate-700 mb-1">Satuan *</label>
+                                        <input type="text" id="fSatuan" required
+                                            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                            placeholder="Pcs, Unit, dll">
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Stok Awal / Aktual *</label>
-                                    <input type="number" id="fStok" required min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm" placeholder="0">
+                                    <label for="fStok" class="block text-xs font-semibold text-slate-700 mb-1">Stok Awal
+                                        / Aktual *</label>
+                                    <input type="number" id="fStok" required min="0" step="1"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                        placeholder="0">
                                 </div>
                             </form>
                         </div>
-                        <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl flex justify-end gap-2.5">
-                            <button onclick="closeModal('modalBarang')" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-medium hover:bg-gray-100 transition-colors cursor-pointer">Batal</button>
-                            <button onclick="submitBarang()" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-medium hover:bg-brand-700 transition-colors cursor-pointer">Simpan Data</button>
+                        <div class="p-4 border-t border-[#eef0f6] bg-[#fafbfe] rounded-b-2xl flex justify-end gap-2.5">
+                            <button type="button" onclick="closeModal('modalBarang')"
+                                class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-100 transition-colors cursor-pointer">Batal</button>
+                            <button type="button" id="btnSubmitBarang" onclick="submitBarang()"
+                                class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold hover:bg-brand-700 transition-colors cursor-pointer shadow-sm shadow-brand-600/20">Simpan
+                                Data</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Modal: Detail Barang (Khusus Mobile & Cepat) -->
+                <!-- Modal: Detail Barang -->
                 <div id="modalDetailBarang" class="fixed inset-0 z-[65] flex items-center justify-center hidden-view">
-                    <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-xs" onclick="closeModal('modalDetailBarang')"></div>
-                    <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm m-4 flex flex-col overflow-hidden fade-in">
-                        <div class="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-sm font-bold">
+                    <div class="absolute inset-0 bg-[#222a3a]/60 backdrop-blur-sm"
+                        onclick="closeModal('modalDetailBarang')"></div>
+                    <div
+                        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm m-4 flex flex-col overflow-hidden fade-in">
+                        <div class="flex items-center justify-between p-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                            <div class="flex items-center gap-2.5">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-sm font-bold">
                                     <i class="fas fa-box-open"></i>
                                 </div>
-                                <h3 class="text-sm font-bold text-gray-800">Detail Peralatan</h3>
+                                <h3 class="text-sm font-bold text-slate-800">Detail Peralatan</h3>
                             </div>
-                            <button onclick="closeModal('modalDetailBarang')" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer">
+                            <button onclick="closeModal('modalDetailBarang')"
+                                class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                                 <i class="fas fa-times text-base"></i>
                             </button>
                         </div>
                         <div class="p-5 space-y-4">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block">Kode Barang</span>
+                                    <span
+                                        class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block">Kode
+                                        Barang</span>
                                     <span id="detKode" class="text-base font-extrabold text-brand-600">TL-001</span>
                                 </div>
-                                <span id="detStokBadge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">Tersedia</span>
+                                <span id="detStokBadge"
+                                    class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700">Tersedia</span>
                             </div>
 
-                            <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                                <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider block mb-1">Nama Barang</span>
-                                <p id="detNama" class="text-sm font-bold text-gray-800 leading-snug">Webbing Sling 3 Ton</p>
+                            <div class="bg-[#f7f8fc] p-3.5 rounded-xl border border-[#eef0f6]">
+                                <span
+                                    class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block mb-1">Nama
+                                    Barang</span>
+                                <p id="detNama" class="text-sm font-bold text-slate-800 leading-snug">-</p>
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="bg-blue-50/70 p-2.5 rounded-xl border border-blue-100/70">
-                                    <span class="text-[10px] text-gray-500 font-medium block">Kategori</span>
-                                    <span id="detKategori" class="text-xs font-bold text-blue-700 truncate block mt-0.5">Sling</span>
+                                <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-100">
+                                    <span class="text-[10px] text-slate-500 font-medium block">Kategori</span>
+                                    <span id="detKategori"
+                                        class="text-xs font-bold text-sky-700 truncate block mt-0.5">-</span>
                                 </div>
-                                <div class="bg-gray-100/80 p-2.5 rounded-xl border border-gray-200/70">
-                                    <span class="text-[10px] text-gray-500 font-medium block">Satuan</span>
-                                    <span id="detSatuan" class="text-xs font-bold text-gray-700 truncate block mt-0.5">Pcs</span>
+                                <div class="bg-slate-100/80 p-2.5 rounded-xl border border-slate-200/70">
+                                    <span class="text-[10px] text-slate-500 font-medium block">Satuan</span>
+                                    <span id="detSatuan"
+                                        class="text-xs font-bold text-slate-700 truncate block mt-0.5">-</span>
                                 </div>
-                                <div class="bg-brand-50/70 p-2.5 rounded-xl border border-brand-100/70">
-                                    <span class="text-[10px] text-gray-500 font-medium block">Total Stok</span>
-                                    <span id="detStok" class="text-base font-black text-brand-700 block mt-0.5">0</span>
+                                <div class="bg-brand-50 p-2.5 rounded-xl border border-brand-100">
+                                    <span class="text-[10px] text-slate-500 font-medium block">Total Stok</span>
+                                    <span id="detStok" class="text-base font-black text-brand-600 block mt-0.5">0</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-2.5">
-                            <button id="btnDetailHapus" class="flex-1 px-3 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                        <div
+                            class="p-4 border-t border-[#eef0f6] bg-[#fafbfe] flex items-center justify-between gap-2.5">
+                            <button id="btnDetailHapus"
+                                class="flex-1 px-3 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5">
                                 <i class="fas fa-trash text-xs"></i> Hapus
                             </button>
-                            <button id="btnDetailEdit" class="flex-1 px-3 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs">
+                            <button id="btnDetailEdit"
+                                class="flex-1 px-3 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
                                 <i class="fas fa-edit text-xs"></i> Edit Data
                             </button>
                         </div>
                     </div>
                 </div>
 
+                <!-- Modal: Notifikasi Stok Kritis -->
+                <div id="modalNotifStok" class="fixed inset-0 z-[65] flex items-center justify-center hidden-view">
+                    <div class="absolute inset-0 bg-[#222a3a]/55 backdrop-blur-sm"
+                        onclick="closeModal('modalNotifStok')"></div>
+                    <div
+                        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md m-4 flex flex-col max-h-[80vh] overflow-hidden fade-in">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                            <div class="flex items-center gap-2.5">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                                    <i class="fas fa-bell text-sm"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-800">Peringatan Stok Kritis</h3>
+                                    <p class="text-[11px] text-slate-400">Daftar peralatan dengan stok &lt; 5 unit</p>
+                                </div>
+                            </div>
+                            <button onclick="closeModal('modalNotifStok')"
+                                class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div id="notifStokList" class="p-4 overflow-y-auto space-y-2.5"></div>
+                        <div class="px-5 py-3.5 border-t border-[#eef0f6] bg-[#fafbfe] flex justify-end gap-2">
+                            <button type="button" onclick="closeModal('modalNotifStok'); applyQuickFilter('stock:low');"
+                                class="px-3.5 py-2 text-xs font-semibold text-brand-600 hover:bg-brand-50 rounded-xl transition-colors cursor-pointer">Lihat
+                                di Data Barang</button>
+                            <button type="button" onclick="closeModal('modalNotifStok')"
+                                class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">Tutup</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- View: Transaksi -->
-                <div id="content-transaksi" class="content-section hidden-view fade-in">
-                    
-                    <div class="bg-white rounded-2xl shadow-xs border border-gray-200 p-5 sm:p-6 mb-5">
-                        <h3 class="text-base sm:text-lg font-bold text-gray-800 mb-4 border-b pb-2.5 flex items-center gap-2" id="trxFormTitle">
-                            <i class="fas fa-edit text-brand-500"></i> Form Catat Transaksi
+                <div id="content-transaksi" class="content-section hidden-view fade-in max-w-[1440px] mx-auto">
+
+                    <div class="pp-card p-5 sm:p-6 mb-5">
+                        <h3 class="text-base font-semibold text-slate-700 mb-4 border-b border-[#eef0f6] pb-3 flex items-center gap-2"
+                            id="trxFormTitle">
+                            <i class="fas fa-edit text-brand-600"></i> Form Catat Transaksi
                         </h3>
                         <form id="formTransaksi" class="space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Pilih Barang *</label>
-                                    <!-- Input tersembunyi untuk menyimpan kode barang terpilih -->
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Barang
+                                        *</label>
                                     <input type="hidden" id="tKode" name="kode" required>
-                                    
-                                    <!-- Searchable Dropdown Container -->
+
                                     <div class="relative" id="searchableDropdownWrapper">
-                                        <button type="button" id="dropdownBtn" onclick="toggleSearchableDropdown()" class="w-full flex items-center justify-between px-3 py-2 bg-white border border-gray-300 rounded-lg text-left text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 hover:border-brand-400 transition-colors cursor-pointer shadow-xs">
-                                            <span id="dropdownBtnText" class="truncate text-gray-400">-- Pilih Barang --</span>
-                                            <i class="fas fa-chevron-down text-gray-400 text-xs ml-2 transition-transform duration-200" id="dropdownChevron"></i>
+                                        <button type="button" id="dropdownBtn" onclick="toggleSearchableDropdown()"
+                                            class="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-xl text-left text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 hover:border-brand-500 transition-colors cursor-pointer">
+                                            <span id="dropdownBtnText" class="truncate text-slate-400">-- Pilih Barang
+                                                --</span>
+                                            <i class="fas fa-chevron-down text-slate-400 text-xs ml-2 transition-transform duration-200"
+                                                id="dropdownChevron"></i>
                                         </button>
-                                        
-                                        <!-- Panel Dropdown dengan Kotak Pencarian -->
-                                        <div id="dropdownMenu" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden fade-in">
-                                            <div class="p-2 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
-                                                <i class="fas fa-search text-gray-400 text-xs pl-1"></i>
-                                                <input type="text" id="dropdownSearchInput" placeholder="Cari kode atau nama barang..." class="w-full bg-transparent border-0 text-xs sm:text-sm focus:outline-none text-gray-800 placeholder-gray-400 py-1" autocomplete="off">
-                                                <button type="button" id="clearDropdownSearch" onclick="clearSearchDropdown()" class="hidden text-gray-400 hover:text-gray-600 text-xs pr-1 cursor-pointer">
+
+                                        <div id="dropdownMenu"
+                                            class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white border border-[#e6e9f2] rounded-xl shadow-xl z-50 overflow-hidden fade-in">
+                                            <div
+                                                class="p-2 border-b border-[#eef0f6] bg-[#fafbfe] flex items-center gap-2">
+                                                <i class="fas fa-search text-slate-400 text-xs pl-1"></i>
+                                                <input type="text" id="dropdownSearchInput"
+                                                    placeholder="Cari kode atau nama barang..."
+                                                    class="w-full bg-transparent border-0 text-xs sm:text-sm focus:outline-none text-slate-800 placeholder-slate-400 py-1"
+                                                    autocomplete="off">
+                                                <button type="button" id="clearDropdownSearch"
+                                                    onclick="clearSearchDropdown()"
+                                                    class="hidden text-slate-400 hover:text-slate-600 text-xs pr-1 cursor-pointer">
                                                     <i class="fas fa-times-circle"></i>
                                                 </button>
                                             </div>
-                                            
-                                            <!-- Daftar Pilihan Barang -->
-                                            <ul id="dropdownOptionsList" class="max-h-56 overflow-y-auto divide-y divide-gray-50 text-xs sm:text-sm py-1">
+
+                                            <ul id="dropdownOptionsList"
+                                                class="max-h-56 overflow-y-auto divide-y divide-slate-50 text-xs sm:text-sm py-1">
                                             </ul>
-                                            
-                                            <div id="dropdownNoResult" class="hidden p-3.5 text-center text-xs text-gray-400">
+
+                                            <div id="dropdownNoResult"
+                                                class="hidden p-3.5 text-center text-xs text-slate-400">
                                                 <i class="fas fa-box-open mr-1"></i> Barang tidak ditemukan
                                             </div>
                                         </div>
                                     </div>
-                                    <p class="text-[11px] text-gray-500 mt-1" id="tStokInfo"></p>
+                                    <p class="text-[11px] text-slate-500 mt-1" id="tStokInfo"></p>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah (Qty) *</label>
-                                    <input type="number" id="tJumlah" required min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm" placeholder="Masukkan jumlah">
+                                    <label for="tJumlah" class="block text-xs font-semibold text-slate-600 mb-1">Jumlah
+                                        (Qty) *</label>
+                                    <input type="number" id="tJumlah" required min="1" step="1"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                        placeholder="Masukkan jumlah">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Keterangan / Tujuan *</label>
-                                    <input type="text" id="tKeterangan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm" placeholder="Contoh: Proyek A, PO#123...">
+                                    <label for="tKeterangan"
+                                        class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / Tujuan
+                                        *</label>
+                                    <input type="text" id="tKeterangan" required
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                        placeholder="Contoh: Proyek A, PO#123...">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-700 mb-1">Bukti Foto (Opsional)</label>
-                                    <input type="file" id="tBukti" accept="image/*" class="w-full px-3 py-1.5 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+                                    <label for="tBukti" class="block text-xs font-semibold text-slate-600 mb-1">Bukti
+                                        Foto (Opsional)</label>
+                                    <input type="file" id="tBukti" accept="image/*"
+                                        class="w-full px-3 py-1.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100">
                                 </div>
                             </div>
                             <div class="flex justify-end pt-1">
-                                <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer w-full sm:w-auto" id="btnSubmitTrx">
+                                <button type="submit"
+                                    class="bg-navy hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer w-full sm:w-auto"
+                                    id="btnSubmitTrx">
                                     <i class="fas fa-save"></i> Proses Transaksi
                                 </button>
                             </div>
                         </form>
                     </div>
 
-                    <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
-                        <div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                            <h3 class="font-bold text-gray-700 flex items-center gap-2 text-xs sm:text-sm">
-                                <i class="fas fa-history text-gray-400"></i> Riwayat Transaksi
+                    <div class="pp-card overflow-hidden">
+                        <div
+                            class="p-4 border-b border-[#eef0f6] bg-[#fafbfe] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <h3 class="font-semibold text-slate-600 flex items-center gap-2 text-xs sm:text-sm">
+                                <i class="fas fa-history text-slate-400"></i> Riwayat Transaksi
                             </h3>
                             <div class="relative w-full sm:w-64">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-search text-gray-400 text-xs"></i>
+                                    <i class="fas fa-search text-slate-400 text-xs"></i>
                                 </div>
-                                <input type="text" id="searchTransaksi" placeholder="Cari kode/nama/ket..." class="block w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 text-xs sm:text-sm bg-white">
+                                <input type="text" id="searchTransaksi" placeholder="Cari kode/nama/ket..."
+                                    class="block w-full pl-9 pr-3 py-1.5 border border-[#e6e9f2] rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm bg-white outline-none">
                             </div>
                         </div>
                         <div class="overflow-x-auto overflow-y-auto max-h-[50vh] relative">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-white sticky top-0 z-10 shadow-xs">
+                            <table class="mobile-fit-table w-full min-w-full divide-y divide-[#eef0f6]">
+                                <thead class="bg-white sticky top-0 z-10 border-b border-[#eef0f6]">
                                     <tr>
-                                        <th scope="col" onclick="sortTransaksi('tanggal', 'date')" class="px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-100 select-none group">
-                                            <div class="flex items-center gap-1">TANGGAL <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon-trx" id="sortIconTrx-tanggal"></i></div>
+                                        <th scope="col" onclick="sortTransaksi('tanggal')"
+                                            class="w-[64px] md:w-auto px-2 sm:px-5 py-2.5 sm:py-3 text-left text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-50 select-none group">
+                                            <div class="flex items-center gap-1">TGL <span
+                                                    class="hidden sm:inline">TRANS</span> <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon-trx"
+                                                    id="sortIconTrx-tanggal"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortTransaksi('kode', 'string')" class="px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-100 select-none group">
-                                            <div class="flex items-center gap-1">BARANG <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon-trx" id="sortIconTrx-kode"></i></div>
+                                        <th scope="col" onclick="sortTransaksi('kode')"
+                                            class="px-2 sm:px-5 py-2.5 sm:py-3 text-left text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-50 select-none group">
+                                            <div class="flex items-center gap-1">BARANG <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon-trx"
+                                                    id="sortIconTrx-kode"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortTransaksi('jumlah', 'number')" class="px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-100 select-none group">
-                                            <div class="flex items-center gap-1">QTY <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon-trx" id="sortIconTrx-jumlah"></i></div>
+                                        <th scope="col" onclick="sortTransaksi('jumlah')"
+                                            class="w-[46px] md:w-auto px-1.5 sm:px-5 py-2.5 sm:py-3 text-center text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-50 select-none group">
+                                            <div class="flex items-center justify-center gap-1">QTY <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon-trx"
+                                                    id="sortIconTrx-jumlah"></i></div>
                                         </th>
-                                        <th scope="col" onclick="sortTransaksi('keterangan', 'string')" class="px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-gray-100 select-none group">
-                                            <div class="flex items-center gap-1">KETERANGAN <i class="fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon-trx" id="sortIconTrx-keterangan"></i></div>
+                                        <th scope="col" onclick="sortTransaksi('keterangan')"
+                                            class="hidden md:table-cell px-5 py-3 text-left text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap cursor-pointer hover:bg-slate-50 select-none group">
+                                            <div class="flex items-center gap-1">KETERANGAN <i
+                                                    class="fas fa-sort text-slate-300 group-hover:text-slate-500 sort-icon-trx"
+                                                    id="sortIconTrx-keterangan"></i></div>
                                         </th>
-                                        <th scope="col" class="px-5 py-3 text-center text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap">BUKTI</th>
-                                        <th scope="col" class="px-5 py-3 text-center text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap">AKSI</th>
+                                        <th scope="col"
+                                            class="w-[44px] md:w-auto px-1 sm:px-5 py-2.5 sm:py-3 text-center text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                            BUKTI</th>
+                                        <th scope="col"
+                                            class="w-[38px] md:w-auto px-1 sm:px-5 py-2.5 sm:py-3 text-center text-[9.5px] sm:text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                            AKSI</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tableBodyTransaksi" class="bg-white divide-y divide-gray-200 text-xs sm:text-sm">
-                                </tbody>
+                                <tbody id="tableBodyTransaksi"
+                                    class="bg-white divide-y divide-[#f1f3f8] text-xs sm:text-sm"></tbody>
                             </table>
                         </div>
                         <div id="emptyStateTransaksi" class="hidden-view p-8 text-center">
-                            <div class="text-gray-400 mb-2"><i class="fas fa-receipt text-4xl"></i></div>
-                            <p class="text-gray-500 text-xs">Belum ada riwayat transaksi.</p>
+                            <div class="text-slate-300 mb-2"><i class="fas fa-receipt text-4xl"></i></div>
+                            <p class="text-slate-400 text-xs">Belum ada riwayat transaksi.</p>
                         </div>
+                        <div
+                            class="px-4 py-3 border-t border-[#eef0f6] bg-[#fafbfe] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+                            <span id="trxPaginationInfo"></span>
+                            <button type="button" id="btnLoadMoreTrx" onclick="loadMoreTransaksi()"
+                                class="hidden-view px-3.5 py-1.5 bg-white hover:bg-slate-50 text-brand-600 font-semibold border border-[#e6e9f2] rounded-xl transition-colors cursor-pointer">
+                                <i class="fas fa-chevron-down mr-1"></i> Muat Lebih Banyak
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View: Profil (Khusus Mobile) -->
+                <div id="content-profil" class="content-section hidden-view fade-in max-w-lg mx-auto space-y-4">
+                    <div class="pp-card p-5 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-brand-600 text-white text-xl font-bold flex items-center justify-center shadow-md shadow-brand-600/20 flex-shrink-0"
+                            id="profilAvatarInitial">A</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Akun Aktif</p>
+                            <h2 class="text-base font-bold text-slate-800 truncate" id="profilUserName">Admin</h2>
+                            <p class="text-xs text-emerald-500 flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Online
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="px-1 mb-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Menu
+                            Inspeksi &amp; Unit</p>
+                        <div class="space-y-3">
+                            <button type="button" onclick="navigate('inspeksi')"
+                                class="pp-card w-full p-4 flex items-center justify-between gap-3 text-left hover:border-brand-100 transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-base flex-shrink-0">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-800">Inspeksi</p>
+                                        <p class="text-xs text-slate-400 truncate mt-0.5">Ceklist kondisi tools mingguan
+                                            per unit</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span id="profilInspeksiSummary"
+                                        class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0
+                                        Unit</span>
+                                    <i class="fas fa-chevron-right text-slate-300 text-xs"></i>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="navigate('master-unit')"
+                                class="pp-card w-full p-4 flex items-center justify-between gap-3 text-left hover:border-slate-300 transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div
+                                        class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base flex-shrink-0">
+                                        <i class="fas fa-truck-moving"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-800">Master Data</p>
+                                        <p class="text-xs text-slate-400 truncate mt-0.5">Kelola daftar unit &amp; tools
+                                            di dalamnya</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span id="profilUnitCount"
+                                        class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-600">0
+                                        Unit</span>
+                                    <i class="fas fa-chevron-right text-slate-300 text-xs"></i>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 space-y-2.5">
+                        <button type="button" id="btnInstallProfil" onclick="triggerInstallApp()"
+                            class="hidden-view w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-[#e6e9f2] hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                            <i class="fas fa-mobile-alt text-brand-600"></i>
+                            <span>Install Aplikasi di HP</span>
+                        </button>
+                        <button type="button" onclick="logout()"
+                            class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-100 text-xs font-semibold text-brand-600 transition-colors cursor-pointer">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout Akun</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- View: Inspeksi Mingguan -->
+                <div id="content-inspeksi" class="content-section hidden-view fade-in max-w-[1440px] mx-auto space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="navigate('profil')"
+                                class="md:hidden w-9 h-9 rounded-xl bg-white border border-[#e6e9f2] text-slate-600 flex items-center justify-center cursor-pointer flex-shrink-0"
+                                title="Kembali ke Profil">
+                                <i class="fas fa-arrow-left text-xs"></i>
+                            </button>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Unit Inspeksi</h2>
+                                <p class="text-xs text-slate-400">Interval mingguan &bull; <span
+                                        id="inspeksiWeekRangeText">-</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="inspeksiWeekSelect" onchange="onChangeInspeksiWeek()"
+                                class="flex-1 sm:flex-none px-3 py-2 bg-white border border-[#e6e9f2] rounded-xl text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 cursor-pointer"></select>
+                            <button type="button" onclick="navigate('master-unit')"
+                                class="px-3 py-2 bg-white hover:bg-slate-50 border border-[#e6e9f2] rounded-xl text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5 cursor-pointer flex-shrink-0">
+                                <i class="fas fa-cog text-slate-400"></i>
+                                <span>Unit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="inspeksiLocalNotice"
+                        class="hidden-view px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-[11px] flex items-start gap-2">
+                        <i class="fas fa-info-circle mt-0.5 flex-shrink-0"></i>
+                        <span>Mode penyimpanan lokal aktif sementara (deploy ulang <strong>code.gs</strong> ke Google
+                            Apps Script untuk sinkronisasi ke Spreadsheet &amp; Drive).</span>
+                    </div>
+
+                    <!-- Ringkasan Status (Open / Close / Unfinished) -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                        <button type="button" data-insp-filter="Open"
+                            class="insp-filter-card pp-card p-3 sm:p-4 text-left hover:border-slate-300 transition-all cursor-pointer">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span
+                                    class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Open</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-bold text-slate-700 mt-1.5" id="statInspeksiOpen">0</p>
+                            <p class="text-[10px] text-slate-400 truncate">Belum dicek</p>
+                        </button>
+                        <button type="button" data-insp-filter="Close"
+                            class="insp-filter-card pp-card p-3 sm:p-4 text-left hover:border-emerald-200 transition-all cursor-pointer">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span
+                                    class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider">Close</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1.5" id="statInspeksiClose">0
+                            </p>
+                            <p class="text-[10px] text-slate-400 truncate">Selesai minggu ini</p>
+                        </button>
+                        <button type="button" data-insp-filter="Unfinished"
+                            class="insp-filter-card pp-card p-3 sm:p-4 text-left hover:border-brand-200 transition-all cursor-pointer">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                                <span
+                                    class="text-[10px] font-semibold text-brand-600 uppercase tracking-wider">Unfinished</span>
+                            </div>
+                            <p class="text-xl sm:text-2xl font-bold text-brand-600 mt-1.5" id="statInspeksiUnfinished">0
+                            </p>
+                            <p class="text-[10px] text-slate-400 truncate">Lewat 1 minggu</p>
+                        </button>
+                    </div>
+
+                    <div id="inspeksiUnitList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+                    <div id="emptyStateInspeksi" class="hidden-view pp-card p-8 text-center">
+                        <div class="text-slate-300 mb-2"><i class="fas fa-clipboard-list text-4xl"></i></div>
+                        <p class="text-slate-400 text-xs">Tidak ada unit pada filter status ini.</p>
+                    </div>
+                </div>
+
+                <!-- View: Master Data Unit -->
+                <div id="content-master-unit"
+                    class="content-section hidden-view fade-in max-w-[1440px] mx-auto space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="navigate('profil')"
+                                class="md:hidden w-9 h-9 rounded-xl bg-white border border-[#e6e9f2] text-slate-600 flex items-center justify-center cursor-pointer flex-shrink-0"
+                                title="Kembali ke Profil">
+                                <i class="fas fa-arrow-left text-xs"></i>
+                            </button>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">Master Data Unit</h2>
+                                <p class="text-xs text-slate-400">Daftarkan unit beserta daftar tools untuk inspeksi</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openModalUnit()"
+                            class="w-full sm:w-auto px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm shadow-brand-600/20 cursor-pointer">
+                            <i class="fas fa-plus"></i> Tambah Unit
+                        </button>
+                    </div>
+
+                    <div class="relative w-full sm:w-72">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-slate-400 text-xs"></i>
+                        </div>
+                        <input type="text" id="searchUnit" placeholder="Cari kode, nama unit, atau lokasi..."
+                            class="block w-full pl-9 pr-3 py-2 border border-[#e6e9f2] rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm bg-white outline-none">
+                    </div>
+
+                    <div id="masterUnitList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+
+                    <div id="emptyStateUnit" class="hidden-view pp-card p-8 text-center">
+                        <div class="text-slate-300 mb-2"><i class="fas fa-truck-moving text-4xl"></i></div>
+                        <p class="text-slate-400 text-xs">Belum ada unit terdaftar.</p>
                     </div>
                 </div>
 
             </div>
         </main>
-        
-        <!-- Mobile Bottom Navigation Bar (Dashboard, Data Barang, Masuk, Keluar) -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center h-16 z-40 px-2 shadow-lg">
-            <button onclick="navigate('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center justify-center w-1/4 py-1 text-brand-600 font-bold cursor-pointer">
-                <i class="fas fa-home text-lg"></i>
-                <span class="text-[10px] font-medium mt-1">Dashboard</span>
+
+        <!-- Mobile Bottom Navigation Bar (5 Menu, Profil di Ujung Kanan) -->
+        <nav
+            class="md:hidden fixed bottom-0 left-0 right-0 bg-[#222a3a] border-t border-white/10 flex justify-around items-center h-16 z-40 px-1 shadow-lg">
+            <button onclick="navigate('dashboard')" id="mobile-nav-dashboard"
+                class="flex flex-col items-center justify-center w-1/5 py-1 text-brand-500 font-semibold cursor-pointer">
+                <i class="fas fa-th-large text-sm"></i>
+                <span class="text-[9.5px] font-medium mt-1">Home</span>
             </button>
-            <button onclick="navigate('barang')" id="mobile-nav-barang" class="flex flex-col items-center justify-center w-1/4 py-1 text-gray-500 hover:text-brand-600 cursor-pointer">
-                <i class="fas fa-box text-lg"></i>
-                <span class="text-[10px] font-medium mt-1">Data Barang</span>
+            <button onclick="navigate('barang')" id="mobile-nav-barang"
+                class="flex flex-col items-center justify-center w-1/5 py-1 text-slate-400 hover:text-white cursor-pointer">
+                <i class="fas fa-boxes text-sm"></i>
+                <span class="text-[9.5px] font-medium mt-1">Barang</span>
             </button>
-            <button onclick="navigate('masuk')" id="mobile-nav-masuk" class="flex flex-col items-center justify-center w-1/4 py-1 text-gray-500 hover:text-brand-600 cursor-pointer">
-                <i class="fas fa-arrow-right-to-bracket text-lg text-green-500"></i>
-                <span class="text-[10px] font-medium mt-1">Masuk</span>
+            <button onclick="navigate('masuk')" id="mobile-nav-masuk"
+                class="flex flex-col items-center justify-center w-1/5 py-1 text-slate-400 hover:text-white cursor-pointer">
+                <i class="fas fa-arrow-down text-sm"></i>
+                <span class="text-[9.5px] font-medium mt-1">Masuk</span>
             </button>
-            <button onclick="navigate('keluar')" id="mobile-nav-keluar" class="flex flex-col items-center justify-center w-1/4 py-1 text-gray-500 hover:text-brand-600 cursor-pointer">
-                <i class="fas fa-arrow-right-from-bracket text-lg text-red-500"></i>
-                <span class="text-[10px] font-medium mt-1">Keluar</span>
+            <button onclick="navigate('keluar')" id="mobile-nav-keluar"
+                class="flex flex-col items-center justify-center w-1/5 py-1 text-slate-400 hover:text-white cursor-pointer">
+                <i class="fas fa-arrow-up text-sm"></i>
+                <span class="text-[9.5px] font-medium mt-1">Keluar</span>
+            </button>
+            <button onclick="navigate('profil')" id="mobile-nav-profil"
+                class="flex flex-col items-center justify-center w-1/5 py-1 text-slate-400 hover:text-white cursor-pointer">
+                <i class="fas fa-user text-sm"></i>
+                <span class="text-[9.5px] font-medium mt-1">Profil</span>
             </button>
         </nav>
     </div>
 
-    <!-- Image Preview Modal -->
-    <div id="modalImage" class="fixed inset-0 z-[70] flex items-center justify-center hidden-view bg-black/80 backdrop-blur-xs" onclick="closeModal('modalImage')">
-        <div class="relative max-w-3xl max-h-screen p-4 flex flex-col justify-center items-center">
-            <button class="absolute top-4 right-4 text-white hover:text-gray-300 text-3xl cursor-pointer" onclick="closeModal('modalImage')">
-                &times;
-            </button>
-            <img id="previewImageEl" src="" alt="Bukti Transaksi" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain bg-white">
+    <!-- Modal: Form Master Unit -->
+    <div id="modalUnit" class="fixed inset-0 z-[70] flex items-center justify-center hidden-view">
+        <div class="absolute inset-0 bg-[#222a3a]/60 backdrop-blur-sm" onclick="closeModal('modalUnit')"></div>
+        <div
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg m-4 flex flex-col max-h-[90vh] overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                <h3 class="text-sm sm:text-base font-bold text-slate-800" id="modalTitleUnit">Tambah Unit Inspeksi</h3>
+                <button type="button" onclick="closeModal('modalUnit')"
+                    class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 pb-28 overflow-y-auto space-y-4">
+                <form id="formUnit" class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="uKode" class="block text-xs font-semibold text-slate-700 mb-1">Kode Unit
+                                *</label>
+                            <input type="text" id="uKode" required
+                                class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm font-semibold uppercase outline-none"
+                                placeholder="Contoh: CRANE-25T">
+                        </div>
+                        <div>
+                            <label for="uLokasi" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi /
+                                Area</label>
+                            <input type="text" id="uLokasi"
+                                class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                                placeholder="Contoh: Area Yard A">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="uNama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Unit *</label>
+                        <input type="text" id="uNama" required
+                            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 text-xs sm:text-sm outline-none"
+                            placeholder="Contoh: Mobile Crane 25 Ton">
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-semibold text-slate-700">Daftar Tools pada Unit *</label>
+                            <button type="button" onclick="addUnitToolRow()"
+                                class="px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-600 text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
+                                <i class="fas fa-plus text-[10px]"></i> Tambah Tool
+                            </button>
+                        </div>
+                        <div id="unitToolsEditorList" class="space-y-2"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="px-5 py-3.5 border-t border-[#eef0f6] bg-[#fafbfe] flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modalUnit')"
+                    class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-100 transition-colors cursor-pointer">Batal</button>
+                <button type="button" id="btnSubmitUnit" onclick="submitUnit()"
+                    class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm">Simpan
+                    Unit</button>
+            </div>
         </div>
     </div>
 
-    <script>
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
-
-        // =========================================================================
-        // PENGATURAN API BACKEND GOOGLE APPS SCRIPT (UNTUK DEPLOY VERCEL)
-        // =========================================================================
-        // URL Web App hasil deploy Google Apps Script (/exec) - Pintu Gerbang API
-        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzzVxi7Tw8n5wGi9IXx73I11oXoZJ6GIosOEfCA1Ve7hafAQlG8AVWmImn8JokhIRM3Gg/exec"; 
-        
-        // Script ID Google Apps Script Project
-        const SCRIPT_ID = "13zNYOoC1WXiyzMiaAM4Z_cexQqzXk4UHp8HsDiMGF6DaYngFOuh87BhE";
-
-        // ID Google Spreadsheet Database Utama
-        const SPREADSHEET_ID = "1AG-d3x02q4WYA4yHMcusmGT-6lfMW_uIXdKO49SNV5g";
-
-        // Daftarkan Service Worker
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW Note:', err));
-        }
-
-        // State Management
-        let appState = {
-            isLoggedIn: false, user: null, currentView: 'dashboard', currentTrxType: 'Masuk',
-            dataBarang: [], dataTransaksi: [],
-            cacheMasuk: null, cacheKeluar: null, cacheDashboard: null,
-            barangLoaded: false, charts: {}
-        };
-        let editingOldKode = null;
-
-        const elLoader = document.getElementById('globalLoader');
-        const elLoaderText = document.getElementById('loaderText');
-        const elViewLogin = document.getElementById('view-login');
-        const elViewApp = document.getElementById('view-app');
-        const elPageTitle = document.getElementById('pageTitle');
-        const elSyncIcon = document.getElementById('syncIconHeader');
-
-        function showLoader(text = 'Memproses data...') {
-            elLoaderText.textContent = text;
-            elLoader.classList.remove('hidden-view');
-        }
-
-        function hideLoader() {
-            elLoader.classList.add('hidden-view');
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden-view');
-        }
-
-        function setBackgroundSyncIndicator(active) {
-            if (!elSyncIcon) return;
-            if (active) elSyncIcon.classList.add('fa-spin', 'text-brand-600');
-            else elSyncIcon.classList.remove('fa-spin', 'text-brand-600');
-        }
-
-        function togglePasswordVisibility() {
-            const passInput = document.getElementById('password');
-            const icon = document.getElementById('togglePasswordIcon');
-            if (passInput.type === 'password') {
-                passInput.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                passInput.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
-
-        // Mock Database untuk pratinjau langsung sebelum URL Apps Script dipasang
-        const mockDB = {
-            users: [{ user: 'admin', pass: 'admin123', name: 'Admin Pusat' }],
-            barang: [
-                { kode: 'TL-001', nama: 'Webbing Sling 3 Ton x 4 Meter', kategori: 'Sling', satuan: 'Pcs', stok: 15 },
-                { kode: 'TL-002', nama: 'Shackle Omega Crosby 4.75 Ton', kategori: 'Shackle', satuan: 'Pcs', stok: 24 },
-                { kode: 'TL-003', nama: 'Chain Block Vital 2 Ton x 5M', kategori: 'Hoist', satuan: 'Unit', stok: 4 },
-                { kode: 'TL-004', nama: 'Wire Rope Sling 12mm x 6M', kategori: 'Sling', satuan: 'Pcs', stok: 8 },
-                { kode: 'TL-005', nama: 'Full Body Harness Double Lanyard', kategori: 'PPE', satuan: 'Set', stok: 12 },
-                { kode: 'TL-006', nama: 'Lever Block 1.5 Ton x 1.5M', kategori: 'Hoist', satuan: 'Unit', stok: 0 }
-            ],
-            masuk: [
-                { rowId: 2, tanggal: '20/10/2026 09:15', kode: 'TL-001', nama: 'Webbing Sling 3 Ton x 4 Meter', jumlah: 10, keterangan: 'Pengadaan PO#2026-01', bukti: '' },
-                { rowId: 3, tanggal: '21/10/2026 14:30', kode: 'TL-002', nama: 'Shackle Omega Crosby 4.75 Ton', jumlah: 14, keterangan: 'Restock Gudang Utama', bukti: '' }
-            ],
-            keluar: [
-                { rowId: 2, tanggal: '21/10/2026 10:20', kode: 'TL-001', nama: 'Webbing Sling 3 Ton x 4 Meter', jumlah: 3, keterangan: 'Pemakaian Area Workshop B', bukti: '' },
-                { rowId: 3, tanggal: '22/10/2026 11:45', kode: 'TL-004', nama: 'Wire Rope Sling 12mm x 6M', jumlah: 2, keterangan: 'Rigging Crane 25T', bukti: '' }
-            ],
-            nextRowIdMasuk: 4,
-            nextRowIdKeluar: 4
-        };
-
-        const isGASDirect = typeof google !== 'undefined' && google.script && google.script.run;
-
-        // Unified API Caller: Mendukung Vercel (Fetch), GAS Direct, dan MockDB
-        async function callApi(action, payload = {}) {
-            // Mode 1: Vercel / Eksternal Hosting -> Panggil API Apps Script via fetch POST
-            if (GAS_API_URL && GAS_API_URL.trim() !== '') {
-                try {
-                    const response = await fetch(GAS_API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action, ...payload })
-                    });
-                    return await response.json();
-                } catch (err) {
-                    console.error('Fetch Apps Script Error:', err);
-                    return { success: false, message: 'Gagal terhubung ke Apps Script: ' + err.message };
-                }
-            }
-
-            // Mode 2: Terbuka langsung dalam Apps Script (HtmlService)
-            if (isGASDirect) {
-                return new Promise((resolve) => {
-                    google.script.run
-                        .withSuccessHandler(resolve)
-                        .withFailureHandler(err => resolve({ success: false, message: err.message }))[action](...Object.values(payload));
-                });
-            }
-
-            // Mode 3: Fallback ke Database Simulasi (Pratinjau)
-            if (action === 'checkLogin') {
-                const found = mockDB.users.find(u => u.user === payload.user && u.pass === payload.pass);
-                return found ? { success: true, name: found.name } : { success: false, message: 'Username / password salah' };
-            }
-            if (action === 'getDashboardData') {
-                return {
-                    totalBarang: mockDB.barang.length,
-                    totalMasuk: mockDB.masuk.length,
-                    totalKeluar: mockDB.keluar.length,
-                    trendIn: [2, 3, 4, 1, 3, 2, 4],
-                    trendOut: [1, 2, 1, 3, 2, 1, 3]
-                };
-            }
-            if (action === 'getBarang') return [...mockDB.barang];
-            if (action === 'addBarang') {
-                const targetKode = payload.oldKode || payload.kode;
-                const idx = mockDB.barang.findIndex(b => b.kode === targetKode);
-                if (idx !== -1) {
-                    mockDB.barang[idx] = { kode: payload.kode, nama: payload.nama, kategori: payload.kat, satuan: payload.sat, stok: Number(payload.stok) || 0 };
-                } else {
-                    mockDB.barang.push({ kode: payload.kode, nama: payload.nama, kategori: payload.kat, satuan: payload.sat, stok: Number(payload.stok) || 0 });
-                }
-                return { success: true, message: 'Data barang disimpan' };
-            }
-            if (action === 'deleteBarang') {
-                const idx = mockDB.barang.findIndex(b => b.kode === payload.kode);
-                if (idx !== -1) { mockDB.barang.splice(idx, 1); return { success: true, message: 'Data dihapus' }; }
-                return { success: false, message: 'Barang tidak ditemukan' };
-            }
-            if (action === 'getTransaksi') {
-                const list = payload.jenis === 'Masuk' ? mockDB.masuk : mockDB.keluar;
-                return [...list].reverse();
-            }
-            if (action === 'prosesTransaksi') {
-                const item = mockDB.barang.find(b => b.kode === payload.kode);
-                if (!item) return { success: false, message: 'Barang tidak ditemukan' };
-                const qty = Number(payload.jumlah) || 0;
-                const now = new Date();
-                const dStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-                
-                if (payload.jenis === 'Masuk') {
-                    item.stok += qty;
-                    mockDB.masuk.push({ rowId: mockDB.nextRowIdMasuk++, tanggal: dStr, kode: item.kode, nama: item.nama, jumlah: qty, keterangan: payload.ket, bukti: payload.bukti });
-                } else {
-                    if (item.stok < qty) return { success: false, message: 'Stok tidak mencukupi!' };
-                    item.stok -= qty;
-                    mockDB.keluar.push({ rowId: mockDB.nextRowIdKeluar++, tanggal: dStr, kode: item.kode, nama: item.nama, jumlah: qty, keterangan: payload.ket, bukti: payload.bukti });
-                }
-                return { success: true, message: 'Transaksi berhasil disimpan' };
-            }
-            if (action === 'deleteTransaksi') {
-                const list = payload.jenis === 'Masuk' ? mockDB.masuk : mockDB.keluar;
-                const idx = list.findIndex(t => String(t.rowId) === String(payload.rowId));
-                if (idx === -1) return { success: false, message: 'Transaksi tidak ditemukan' };
-                const trx = list[idx];
-                const item = mockDB.barang.find(b => b.kode === trx.kode);
-                if (item) {
-                    if (payload.jenis === 'Masuk') item.stok = Math.max(0, item.stok - trx.jumlah);
-                    else item.stok += trx.jumlah;
-                }
-                list.splice(idx, 1);
-                return { success: true, message: 'Transaksi berhasil dihapus' };
-            }
-            return { success: false, message: 'Operasi tidak didukung' };
-        }
-
-        // ==========================================
-        // PERSISTENT LOGIN & AUTO-LOGIN SESSION
-        // ==========================================
-        function setLoginSession(name, username = '') {
-            appState.isLoggedIn = true;
-            appState.user = name;
-            
-            try {
-                localStorage.setItem('tools_lifting_session', JSON.stringify({
-                    name: name,
-                    username: username,
-                    loginTime: Date.now()
-                }));
-            } catch(e) {}
-
-            document.getElementById('userNameDisplay').textContent = name;
-            document.getElementById('userInitial').textContent = name.charAt(0).toUpperCase();
-            elViewLogin.classList.add('hidden-view');
-            elViewApp.classList.remove('hidden-view');
-            
-            loadDashboard(false);
-            prefetchAllData();
-        }
-
-        function checkAutoLogin() {
-            try {
-                const sessionRaw = localStorage.getItem('tools_lifting_session');
-                if (sessionRaw) {
-                    const sessionData = JSON.parse(sessionRaw);
-                    if (sessionData && sessionData.name) {
-                        setLoginSession(sessionData.name, sessionData.username || '');
-                        return true;
-                    }
-                }
-            } catch (err) {
-                localStorage.removeItem('tools_lifting_session');
-            }
-            return false;
-        }
-
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const u = document.getElementById('username').value.trim();
-            const p = document.getElementById('password').value.trim();
-            showLoader('Memverifikasi...');
-            const res = await callApi('checkLogin', { user: u, pass: p });
-            hideLoader();
-
-            if (res.success) {
-                setLoginSession(res.name, u);
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Selamat datang, ${res.name}!`, showConfirmButton: false, timer: 2000 });
-            } else {
-                Swal.fire({ icon: 'error', title: 'Login Gagal', text: res.message });
-            }
-        });
-
-        function logout() {
-            Swal.fire({
-                title: 'Logout aplikasi?', icon: 'warning', showCancelButton: true,
-                confirmButtonColor: '#0ea5e9', cancelButtonColor: '#ef4444', confirmButtonText: 'Ya, Logout'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    try { localStorage.removeItem('tools_lifting_session'); } catch(e) {}
-                    appState.isLoggedIn = false;
-                    appState.user = null;
-                    document.getElementById('password').value = '';
-                    elViewApp.classList.add('hidden-view');
-                    elViewLogin.classList.remove('hidden-view');
-                }
-            });
-        }
-
-        // Jalankan pengecekan auto-login saat halaman dibuka
-        checkAutoLogin();
-
-        // Navigasi Tampilan
-        function navigate(viewName) {
-            appState.currentView = viewName;
-            
-            document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('bg-gray-800', 'text-white');
-                el.classList.add('text-gray-300');
-            });
-            const desktopNav = document.getElementById('nav-' + viewName);
-            if (desktopNav) {
-                desktopNav.classList.add('bg-gray-800', 'text-white');
-                desktopNav.classList.remove('text-gray-300');
-            }
-
-            ['dashboard', 'barang', 'masuk', 'keluar'].forEach(v => {
-                const mNav = document.getElementById('mobile-nav-' + v);
-                if (mNav) {
-                    if (v === viewName) {
-                        mNav.classList.remove('text-gray-500');
-                        mNav.classList.add('text-brand-600', 'font-bold');
-                    } else {
-                        mNav.classList.remove('text-brand-600', 'font-bold');
-                        mNav.classList.add('text-gray-500');
-                    }
-                }
-            });
-
-            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden-view'));
-
-            let targetId = ''; let title = '';
-            switch(viewName) {
-                case 'dashboard': targetId = 'content-dashboard'; title = 'Dashboard'; break;
-                case 'barang': targetId = 'content-barang'; title = 'Data Barang'; break;
-                case 'masuk': targetId = 'content-transaksi'; title = 'Barang Masuk'; appState.currentTrxType = 'Masuk'; break;
-                case 'keluar': targetId = 'content-transaksi'; title = 'Barang Keluar'; appState.currentTrxType = 'Keluar'; break;
-            }
-            elPageTitle.innerHTML = title;
-            document.getElementById(targetId).classList.remove('hidden-view');
-            refreshCurrentView(false);
-        }
-
-        function refreshCurrentView(forceServer = false) {
-            if (appState.currentView === 'dashboard') loadDashboard(forceServer);
-            if (appState.currentView === 'barang') loadBarang(forceServer);
-            if (appState.currentView === 'masuk' || appState.currentView === 'keluar') loadTransaksi(forceServer);
-        }
-
-        function forceRefreshCurrentView() {
-            refreshCurrentView(true);
-        }
-
-        async function prefetchAllData() {
-            setBackgroundSyncIndicator(true);
-            try {
-                const [dash, brg, msk, klr] = await Promise.all([
-                    callApi('getDashboardData'),
-                    callApi('getBarang'),
-                    callApi('getTransaksi', { jenis: 'Masuk' }),
-                    callApi('getTransaksi', { jenis: 'Keluar' })
-                ]);
-                appState.cacheDashboard = dash;
-                appState.dataBarang = brg || [];
-                appState.barangLoaded = true;
-                appState.cacheMasuk = msk || [];
-                appState.cacheKeluar = klr || [];
-
-                if (appState.currentView === 'dashboard') renderDashboardUI(dash);
-                else if (appState.currentView === 'barang') renderTableBarang(appState.dataBarang);
-                else if (appState.currentView === 'masuk' || appState.currentView === 'keluar') {
-                    appState.dataTransaksi = appState.currentTrxType === 'Masuk' ? appState.cacheMasuk : appState.cacheKeluar;
-                    populateDropdownBarang();
-                    renderTableTransaksi(appState.dataTransaksi);
-                }
-            } catch (e) {
-                console.error('Prefetch error:', e);
-            } finally {
-                setBackgroundSyncIndicator(false);
-            }
-        }
-
-        function renderDashboardUI(data) {
-            if (!data) return;
-            document.getElementById('stat-total-barang').textContent = (data.totalBarang || 0).toLocaleString();
-            document.getElementById('stat-total-masuk').textContent = (data.totalMasuk || 0).toLocaleString();
-            document.getElementById('stat-total-keluar').textContent = (data.totalKeluar || 0).toLocaleString();
-            
-            const totalActivity = (data.totalMasuk || 0) + (data.totalKeluar || 0);
-            document.getElementById('chart-total-center').textContent = totalActivity.toLocaleString();
-
-            try { renderCharts(data); } catch(e) {}
-        }
-
-        async function loadDashboard(forceServer = false) {
-            try {
-                if (appState.cacheDashboard && !forceServer) {
-                    renderDashboardUI(appState.cacheDashboard);
-                    return;
-                }
-                setBackgroundSyncIndicator(true);
-                const data = await callApi('getDashboardData');
-                appState.cacheDashboard = data;
-                renderDashboardUI(data);
-            } catch(e) {
-                console.error(e);
-            } finally {
-                setBackgroundSyncIndicator(false);
-                hideLoader();
-            }
-        }
-
-        function renderCharts(data) {
-            const colorIn = '#00d294'; const colorOut = '#ff7a8a';
-            const ctxTrend = document.getElementById('trendChart');
-            if (appState.charts.trend) appState.charts.trend.destroy();
-            appState.charts.trend = new Chart(ctxTrend, {
-                type: 'bar',
-                data: {
-                    labels: ['H-6', 'H-5', 'H-4', 'H-3', 'H-2', 'Kemarin', 'Hari Ini'],
-                    datasets: [
-                        { label: 'Inbound', data: data.trendIn || [0,0,0,0,0,0,0], backgroundColor: colorIn, borderRadius: 4, barPercentage: 0.6, categoryPercentage: 0.8 },
-                        { label: 'Outbound', data: data.trendOut || [0,0,0,0,0,0,0], backgroundColor: colorOut, borderRadius: 4, barPercentage: 0.6, categoryPercentage: 0.8 }
-                    ]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f3f4f6' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-
-            const ctxRatio = document.getElementById('ratioChart');
-            if (appState.charts.ratio) appState.charts.ratio.destroy();
-            appState.charts.ratio = new Chart(ctxRatio, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Inbound', 'Outbound'],
-                    datasets: [{ data: [data.totalMasuk || 0, data.totalKeluar || 0], backgroundColor: [colorIn, colorOut], borderWidth: 0 }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '75%',
-                    plugins: { legend: { display: false } }
-                }
-            });
-        }
-
-        async function loadBarang(forceServer = false) {
-            try {
-                if (appState.barangLoaded && !forceServer) {
-                    renderTableBarang(appState.dataBarang);
-                    return;
-                }
-                renderTableBarang(appState.dataBarang);
-                setBackgroundSyncIndicator(true);
-
-                const data = await callApi('getBarang');
-                appState.dataBarang = data || [];
-                appState.barangLoaded = true;
-                renderTableBarang(appState.dataBarang);
-            } catch(e) {
-                console.error(e);
-            } finally {
-                setBackgroundSyncIndicator(false);
-                hideLoader();
-            }
-        }
-
-        function renderTableBarang(data) {
-            const tbody = document.getElementById('tableBodyBarang');
-            const emptyState = document.getElementById('emptyStateBarang');
-            tbody.innerHTML = '';
-            
-            if (!data || data.length === 0) {
-                tbody.parentElement.classList.add('hidden-view'); emptyState.classList.remove('hidden-view');
-                document.getElementById('footTotalJenis').textContent = '0 Jenis';
-                document.getElementById('footTotalStok').textContent = '0';
-                document.getElementById('summaryGrandTotal').textContent = '0 Tools';
-                document.getElementById('summaryTotalTipe').textContent = '(0 Jenis)';
-                document.getElementById('categoryBadgesContainer').innerHTML = '';
-                return;
-            }
-
-            tbody.parentElement.classList.remove('hidden-view'); emptyState.classList.add('hidden-view');
-
-            let totalStokAll = 0; const categoryMap = {};
-
-            data.forEach((item, index) => {
-                const stokNum = parseInt(item.stok) || 0;
-                totalStokAll += stokNum;
-                const kat = item.kategori || 'Lainnya';
-                if (!categoryMap[kat]) categoryMap[kat] = { count: 0, totalStok: 0 };
-                categoryMap[kat].count += 1; categoryMap[kat].totalStok += stokNum;
-
-                let stockClass = "text-gray-900"; let stockIcon = "";
-                if (stokNum === 0) { 
-                    stockClass = "text-red-600"; 
-                    stockIcon = '<i class="fas fa-exclamation-circle text-red-500 mr-1 text-xs"></i>'; 
-                } else if (stokNum < 5) { 
-                    stockClass = "text-orange-500"; 
-                }
-
-                const tr = document.createElement('tr');
-                tr.className = (index % 2 === 0 ? 'bg-white' : 'bg-gray-50') + ' hover:bg-blue-50/30 transition-colors';
-                tr.innerHTML = `
-                    <td class="px-3 sm:px-5 py-3 whitespace-nowrap text-xs font-semibold text-brand-600">
-                        <button type="button" onclick="showDetailBarang('${item.kode}')" class="font-bold text-brand-600 hover:text-brand-800 flex items-center gap-1.5 cursor-pointer bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-lg border border-brand-200/80 md:bg-transparent md:hover:bg-transparent md:border-0 md:p-0 md:hover:underline transition-colors">
-                            <span>${item.kode}</span>
-                            <i class="fas fa-info-circle text-[10px] md:hidden text-brand-500"></i>
-                        </button>
-                    </td>
-                    <td class="px-3 sm:px-5 py-3 whitespace-nowrap text-xs font-medium text-gray-900">${item.nama}</td>
-                    <td class="hidden md:table-cell px-5 py-3 whitespace-nowrap text-xs text-gray-500"><span class="px-2 py-0.5 inline-flex text-[11px] leading-4 font-semibold rounded-full bg-blue-100 text-blue-800">${item.kategori}</span></td>
-                    <td class="px-3 sm:px-5 py-3 whitespace-nowrap ${stockClass}">
-                        <span class="text-[17px] sm:text-[18px] font-extrabold tracking-tight inline-flex items-center gap-1">${stockIcon} ${item.stok}</span>
-                    </td>
-                    <td class="hidden md:table-cell px-5 py-3 whitespace-nowrap text-xs text-gray-500">${item.satuan}</td>
-                    <td class="hidden md:table-cell px-5 py-3 whitespace-nowrap text-xs text-center">
-                        <div class="flex justify-center gap-1.5">
-                            <button onclick="editBarang('${item.kode}')" class="text-brand-600 hover:text-brand-900 bg-brand-50 hover:bg-brand-100 w-7 h-7 rounded-lg cursor-pointer flex items-center justify-center" title="Edit Data"><i class="fas fa-edit text-xs"></i></button>
-                            <button onclick="hapusBarang('${item.kode}')" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 w-7 h-7 rounded-lg cursor-pointer flex items-center justify-center" title="Hapus Data"><i class="fas fa-trash text-xs"></i></button>
-                        </div>
-                    </td>`;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('footTotalJenis').textContent = `${data.length} Jenis`;
-            document.getElementById('footTotalStok').textContent = totalStokAll.toLocaleString();
-            document.getElementById('summaryGrandTotal').textContent = `${totalStokAll.toLocaleString()} Tools`;
-            document.getElementById('summaryTotalTipe').textContent = `(${data.length} Jenis Tipe)`;
-
-            const badgesContainer = document.getElementById('categoryBadgesContainer');
-            badgesContainer.innerHTML = '<span class="text-gray-400 text-[11px] font-medium mr-1">Rincian:</span>';
-            Object.keys(categoryMap).forEach(cat => {
-                const info = categoryMap[cat];
-                badgesContainer.innerHTML += `<span class="px-2.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-lg text-xs flex items-center gap-1.5 shadow-2xs"><span class="font-medium text-gray-600">${cat}:</span> <strong class="text-brand-600">${info.totalStok.toLocaleString()} unit</strong></span>`;
-            });
-        }
-
-        // Tampilkan Modal Detail Barang (Khusus Mobile & Cepat)
-        function showDetailBarang(kode) {
-            const item = appState.dataBarang.find(b => b.kode === kode);
-            if (!item) return;
-
-            document.getElementById('detKode').textContent = item.kode;
-            document.getElementById('detNama').textContent = item.nama;
-            document.getElementById('detKategori').textContent = item.kategori || '-';
-            document.getElementById('detSatuan').textContent = item.satuan || '-';
-            document.getElementById('detStok').textContent = item.stok;
-
-            const stokNum = parseInt(item.stok) || 0;
-            const detStokBadge = document.getElementById('detStokBadge');
-            if (stokNum === 0) {
-                detStokBadge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700";
-                detStokBadge.textContent = "Stok Habis";
-            } else if (stokNum < 5) {
-                detStokBadge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700";
-                detStokBadge.textContent = "Stok Menipis";
-            } else {
-                detStokBadge.className = "px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700";
-                detStokBadge.textContent = "Tersedia";
-            }
-
-            document.getElementById('btnDetailEdit').onclick = () => {
-                closeModal('modalDetailBarang');
-                editBarang(item.kode);
-            };
-
-            document.getElementById('btnDetailHapus').onclick = () => {
-                closeModal('modalDetailBarang');
-                hapusBarang(item.kode);
-            };
-
-            document.getElementById('modalDetailBarang').classList.remove('hidden-view');
-        }
-
-        document.getElementById('searchBarang').addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            const filtered = appState.dataBarang.filter(item => item.kode.toLowerCase().includes(val) || item.nama.toLowerCase().includes(val));
-            renderTableBarang(filtered);
-        });
-
-        function generateNextKodeBarang() {
-            let prefix = "TL-";
-            let maxNum = 0;
-            if (appState.dataBarang && appState.dataBarang.length > 0) {
-                appState.dataBarang.forEach(item => {
-                    const match = item.kode.match(/-(\d+)$/);
-                    if (match && item.kode.toUpperCase().startsWith(prefix)) {
-                        const num = parseInt(match[1], 10);
-                        if (num > maxNum) maxNum = num;
-                    }
-                });
-            }
-            return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
-        }
-
-        function openModalBarang() {
-            editingOldKode = null;
-            document.getElementById('formBarang').reset();
-            const kodeInput = document.getElementById('fKode');
-            kodeInput.readOnly = false; 
-            kodeInput.classList.remove('bg-gray-100', 'cursor-not-allowed');
-            document.getElementById('modalTitleBarang').textContent = "Tambah Data Barang";
-            kodeInput.value = generateNextKodeBarang();
-            document.getElementById('modalBarang').classList.remove('hidden-view');
-        }
-
-        function editBarang(kode) {
-            const item = appState.dataBarang.find(b => b.kode === kode);
-            if (item) {
-                editingOldKode = item.kode;
-                const kodeInput = document.getElementById('fKode');
-                kodeInput.value = item.kode;
-                kodeInput.readOnly = false; // Sekarang Kode BISA diedit
-                kodeInput.classList.remove('bg-gray-100', 'cursor-not-allowed');
-                document.getElementById('fNama').value = item.nama;
-                document.getElementById('fKategori').value = item.kategori;
-                document.getElementById('fSatuan').value = item.satuan;
-                document.getElementById('fStok').value = item.stok;
-                document.getElementById('modalTitleBarang').textContent = "Edit Data Barang";
-                document.getElementById('modalBarang').classList.remove('hidden-view');
-            }
-        }
-
-        async function hapusBarang(kode) {
-            Swal.fire({
-                title: 'Hapus Barang?', text: `Yakin ingin menghapus ${kode}?`, icon: 'warning', showCancelButton: true,
-                confirmButtonColor: '#ef4444', confirmButtonText: 'Ya, Hapus!'
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    const backup = [...appState.dataBarang];
-                    appState.dataBarang = appState.dataBarang.filter(b => b.kode !== kode);
-                    renderTableBarang(appState.dataBarang);
-                    setBackgroundSyncIndicator(true);
-
-                    const res = await callApi('deleteBarang', { kode });
-                    setBackgroundSyncIndicator(false);
-
-                    if (res.success) {
-                        if (appState.cacheDashboard) appState.cacheDashboard.totalBarang = appState.dataBarang.length;
-                        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data berhasil dihapus!', timer: 1500, showConfirmButton:false });
-                    } else {
-                        appState.dataBarang = backup;
-                        renderTableBarang(appState.dataBarang);
-                        Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
-                    }
-                }
-            });
-        }
-
-        async function submitBarang() {
-            const f = document.getElementById('formBarang');
-            if (!f.checkValidity()) { f.reportValidity(); return; }
-            const k = document.getElementById('fKode').value.trim();
-            const n = document.getElementById('fNama').value.trim();
-            const kat = document.getElementById('fKategori').value;
-            const sat = document.getElementById('fSatuan').value.trim();
-            const stk = parseInt(document.getElementById('fStok').value, 10) || 0;
-            const oldKode = editingOldKode;
-
-            closeModal('modalBarang');
-
-            const backup = [...appState.dataBarang];
-            
-            if (oldKode) {
-                const existingIdx = appState.dataBarang.findIndex(b => b.kode === oldKode);
-                if (existingIdx !== -1) {
-                    appState.dataBarang[existingIdx] = { kode: k, nama: n, kategori: kat, satuan: sat, stok: stk };
-                } else {
-                    appState.dataBarang.push({ kode: k, nama: n, kategori: kat, satuan: sat, stok: stk });
-                }
-            } else {
-                const existingIdx = appState.dataBarang.findIndex(b => b.kode === k);
-                if (existingIdx !== -1) {
-                    appState.dataBarang[existingIdx] = { kode: k, nama: n, kategori: kat, satuan: sat, stok: stk };
-                } else {
-                    appState.dataBarang.push({ kode: k, nama: n, kategori: kat, satuan: sat, stok: stk });
-                }
-            }
-            renderTableBarang(appState.dataBarang);
-            setBackgroundSyncIndicator(true);
-
-            const res = await callApi('addBarang', { kode: k, oldKode: oldKode || k, nama: n, kat, sat, stok: stk });
-            setBackgroundSyncIndicator(false);
-            editingOldKode = null;
-
-            if (res.success) {
-                if (appState.cacheDashboard) appState.cacheDashboard.totalBarang = appState.dataBarang.length;
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data barang tersimpan', timer: 1500, showConfirmButton:false });
-            } else {
-                appState.dataBarang = backup;
-                renderTableBarang(appState.dataBarang);
-                Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', text: res.message });
-            }
-        }
-
-        function downloadDataCSV() {
-            if (!appState.dataBarang || appState.dataBarang.length === 0) return Swal.fire({ icon: 'info', title: 'Kosong' });
-            const headers = ['Kode', 'Nama Barang', 'Kategori', 'Stok', 'Satuan'];
-            const csvRows = [headers.join(',')];
-            appState.dataBarang.forEach(r => csvRows.push([r.kode, `"${r.nama}"`, r.kategori, r.stok, r.satuan].join(',')));
-            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `Master_Barang_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-        }
-
-        // ========================================================
-        // SEARCHABLE DROPDOWN UNTUK FORM TRANSAKSI
-        // ========================================================
-        function toggleSearchableDropdown() {
-            const menu = document.getElementById('dropdownMenu');
-            if (!menu) return;
-            if (menu.classList.contains('hidden')) {
-                openSearchableDropdown();
-            } else {
-                closeSearchableDropdown();
-            }
-        }
-
-        function openSearchableDropdown() {
-            const menu = document.getElementById('dropdownMenu');
-            const chevron = document.getElementById('dropdownChevron');
-            const searchInput = document.getElementById('dropdownSearchInput');
-            if (!menu) return;
-            menu.classList.remove('hidden');
-            if (chevron) chevron.classList.add('rotate-180');
-            populateDropdownBarang(searchInput.value || '');
-            setTimeout(() => {
-                if (searchInput) searchInput.focus();
-            }, 60);
-        }
-
-        function closeSearchableDropdown() {
-            const menu = document.getElementById('dropdownMenu');
-            const chevron = document.getElementById('dropdownChevron');
-            if (!menu) return;
-            menu.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-        }
-
-        function clearSearchDropdown() {
-            const searchInput = document.getElementById('dropdownSearchInput');
-            const clearBtn = document.getElementById('clearDropdownSearch');
-            if (searchInput) {
-                searchInput.value = '';
-                searchInput.focus();
-            }
-            if (clearBtn) clearBtn.classList.add('hidden');
-            populateDropdownBarang('');
-        }
-
-        function selectBarangInDropdown(kode) {
-            const item = appState.dataBarang.find(b => b.kode === kode);
-            const hiddenInput = document.getElementById('tKode');
-            const btnText = document.getElementById('dropdownBtnText');
-            const infoEl = document.getElementById('tStokInfo');
-            
-            if (item) {
-                hiddenInput.value = item.kode;
-                btnText.innerHTML = `<span class="font-bold text-brand-600">${item.kode}</span> - <span class="font-medium text-gray-800">${item.nama}</span>`;
-                infoEl.innerHTML = `Sisa Stok: <strong class="${item.stok == 0 ? 'text-red-500' : 'text-green-600'}">${item.stok} ${item.satuan}</strong>`;
-                if (appState.currentTrxType === 'Keluar') {
-                    document.getElementById('tJumlah').setAttribute('max', item.stok);
-                } else {
-                    document.getElementById('tJumlah').removeAttribute('max');
-                }
-            } else {
-                hiddenInput.value = '';
-                btnText.innerHTML = '<span class="text-gray-400">-- Pilih Barang --</span>';
-                infoEl.textContent = '';
-            }
-            closeSearchableDropdown();
-        }
-
-        function resetSearchableDropdown() {
-            const hiddenInput = document.getElementById('tKode');
-            if (hiddenInput) hiddenInput.value = '';
-            const btnText = document.getElementById('dropdownBtnText');
-            if (btnText) btnText.innerHTML = '<span class="text-gray-400">-- Pilih Barang --</span>';
-            const searchInput = document.getElementById('dropdownSearchInput');
-            if (searchInput) searchInput.value = '';
-            const clearBtn = document.getElementById('clearDropdownSearch');
-            if (clearBtn) clearBtn.classList.add('hidden');
-            const infoEl = document.getElementById('tStokInfo');
-            if (infoEl) infoEl.textContent = '';
-            closeSearchableDropdown();
-        }
-
-        function populateDropdownBarang(filterKeyword = '') {
-            const listEl = document.getElementById('dropdownOptionsList');
-            const noResultEl = document.getElementById('dropdownNoResult');
-            const clearBtn = document.getElementById('clearDropdownSearch');
-            if (!listEl) return;
-            
-            if (clearBtn) {
-                if (filterKeyword) clearBtn.classList.remove('hidden');
-                else clearBtn.classList.add('hidden');
-            }
-
-            listEl.innerHTML = '';
-            const kw = filterKeyword.toLowerCase().trim();
-            const filtered = (appState.dataBarang || []).filter(b => {
-                if (!kw) return true;
-                return (
-                    (b.kode && b.kode.toLowerCase().includes(kw)) ||
-                    (b.nama && b.nama.toLowerCase().includes(kw)) ||
-                    (b.kategori && b.kategori.toLowerCase().includes(kw))
-                );
-            });
-
-            if (filtered.length === 0) {
-                listEl.classList.add('hidden');
-                if (noResultEl) noResultEl.classList.remove('hidden');
-                return;
-            }
-            
-            listEl.classList.remove('hidden');
-            if (noResultEl) noResultEl.classList.add('hidden');
-
-            const currentKode = document.getElementById('tKode') ? document.getElementById('tKode').value : '';
-
-            filtered.forEach(b => {
-                const isSelected = b.kode === currentKode;
-                const li = document.createElement('li');
-                li.className = `px-3 py-2 cursor-pointer transition-colors flex items-center justify-between gap-2 hover:bg-blue-50/70 ${isSelected ? 'bg-blue-50 font-bold' : ''}`;
-                
-                let stockBadge = `<span class="text-[11px] ${b.stok == 0 ? 'text-red-500 font-bold' : 'text-gray-500'}">Stok: ${b.stok} ${b.satuan || ''}</span>`;
-
-                li.innerHTML = `
-                    <div class="flex flex-col min-w-0 pr-2">
-                        <div class="flex items-center gap-1.5 truncate">
-                            <span class="text-xs font-bold text-brand-600">${b.kode}</span>
-                            <span class="text-xs text-gray-700 truncate">${b.nama}</span>
-                        </div>
+    <!-- Modal: Form Checklist Inspeksi -->
+    <div id="modalInspeksiForm" class="fixed inset-0 z-[72] flex items-center justify-center hidden-view">
+        <div class="absolute inset-0 bg-[#222a3a]/65 backdrop-blur-sm" onclick="closeModal('modalInspeksiForm')"></div>
+        <div
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg m-3 sm:m-4 flex flex-col max-h-[92vh] overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                <div class="min-w-0 pr-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 truncate" id="inspModalUnitName">Inspeksi
+                        Unit</h3>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5" id="inspModalUnitMeta">-</p>
+                </div>
+                <button type="button" onclick="closeModal('modalInspeksiForm')"
+                    class="text-slate-400 hover:text-slate-600 cursor-pointer flex-shrink-0">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div
+                class="px-5 py-2.5 bg-slate-50 border-b border-[#eef0f6] flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 font-medium">Pilih kondisi tiap tool: Bagus / Rusak / Hilang</span>
+                <span id="inspProgressText" class="font-bold text-brand-600">0/0</span>
+            </div>
+            <div id="inspChecklistContainer" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+            <div class="px-5 py-3.5 border-t border-[#eef0f6] bg-[#fafbfe] flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modalInspeksiForm')"
+                    class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-xs font-medium hover:bg-slate-100 transition-colors cursor-pointer">Batal</button>
+                <button type="button" id="btnSubmitInspeksi" onclick="submitInspeksi()"
+                    class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm">
+                    <i class="fas fa-check-circle mr-1"></i> Simpan &amp; Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Detail Hasil Inspeksi -->
+    <div id="modalInspeksiDetail" class="fixed inset-0 z-[72] flex items-center justify-center hidden-view">
+        <div class="absolute inset-0 bg-[#222a3a]/65 backdrop-blur-sm" onclick="closeModal('modalInspeksiDetail')">
+        </div>
+        <div
+            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg m-3 sm:m-4 flex flex-col max-h-[90vh] overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                <div class="min-w-0 pr-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 truncate" id="inspDetTitle">Hasil Inspeksi
+                    </h3>
+                    <p class="text-[11px] text-slate-400 truncate mt-0.5" id="inspDetMeta">-</p>
+                </div>
+                <button type="button" onclick="closeModal('modalInspeksiDetail')"
+                    class="text-slate-400 hover:text-slate-600 cursor-pointer flex-shrink-0">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <div id="inspDetSummary"
+                class="px-5 py-3 border-b border-[#eef0f6] bg-emerald-50/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+            </div>
+            <div id="inspDetItemsContainer" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+            <div class="px-5 py-3.5 border-t border-[#eef0f6] bg-[#fafbfe] flex justify-between items-center gap-2">
+                <button type="button" id="btnReinspectUnit"
+                    class="px-3.5 py-2 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+                    <i class="fas fa-edit mr-1"></i> Edit Inspeksi
+                </button>
+                <button type="button" onclick="closeModal('modalInspeksiDetail')"
+                    class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Panduan Install PWA (iOS / Browser Lain) -->
+    <div id="modalInstallGuide" class="fixed inset-0 z-[75] flex items-center justify-center hidden-view">
+        <div class="absolute inset-0 bg-[#222a3a]/60 backdrop-blur-sm" onclick="closeModal('modalInstallGuide')"></div>
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm m-4 overflow-hidden fade-in">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-[#eef0f6] bg-[#fafbfe]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-sm"></i>
                     </div>
-                    <div class="shrink-0 flex items-center gap-1.5">
-                        ${stockBadge}
-                        ${isSelected ? '<i class="fas fa-check text-brand-600 text-xs"></i>' : ''}
-                    </div>
-                `;
-                li.addEventListener('click', () => {
-                    selectBarangInDropdown(b.kode);
-                });
-                listEl.appendChild(li);
-            });
-        }
+                    <h3 class="text-sm font-bold text-slate-800" id="installGuideTitle">Install di HP</h3>
+                </div>
+                <button type="button" onclick="closeModal('modalInstallGuide')"
+                    class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="installGuideSteps" class="p-5 space-y-3 text-xs text-slate-600"></div>
+            <div class="px-5 py-3.5 border-t border-[#eef0f6] bg-[#fafbfe] flex justify-end">
+                <button type="button" onclick="closeModal('modalInstallGuide')"
+                    class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer">Mengerti</button>
+            </div>
+        </div>
+    </div>
 
-        // Listener pencarian input dropdown & penutup klik di luar
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('dropdownSearchInput');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    populateDropdownBarang(e.target.value);
-                });
-                searchInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const firstItem = document.querySelector('#dropdownOptionsList li');
-                        if (firstItem) firstItem.click();
-                    } else if (e.key === 'Escape') {
-                        closeSearchableDropdown();
-                    }
-                });
-            }
+    <!-- Image Preview Modal -->
+    <div id="modalImage"
+        class="fixed inset-0 z-[70] flex items-center justify-center hidden-view bg-black/80 backdrop-blur-sm"
+        onclick="closeModal('modalImage')">
+        <div class="relative max-w-3xl max-h-screen p-4 flex flex-col justify-center items-center">
+            <button class="absolute top-4 right-4 text-white hover:text-gray-300 text-3xl cursor-pointer"
+                onclick="closeModal('modalImage')">&times;</button>
+            <img id="previewImageEl" src="" alt="Bukti Transaksi"
+                class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain bg-white">
+        </div>
+    </div>
 
-            document.addEventListener('click', (e) => {
-                const wrapper = document.getElementById('searchableDropdownWrapper');
-                if (wrapper && !wrapper.contains(e.target)) {
-                    closeSearchableDropdown();
-                }
-            });
-        });
-
-        document.getElementById('searchTransaksi').addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            renderTableTransaksi(appState.dataTransaksi.filter(i => i.kode.toLowerCase().includes(val) || String(i.nama).toLowerCase().includes(val) || i.keterangan.toLowerCase().includes(val)));
-        });
-
-        async function loadTransaksi(forceServer = false) {
-            try {
-                const isMasuk = appState.currentTrxType === 'Masuk';
-                const titleEl = document.getElementById('trxFormTitle');
-                const btnEl = document.getElementById('btnSubmitTrx');
-
-                if (isMasuk) {
-                    titleEl.innerHTML = '<i class="fas fa-arrow-right-to-bracket text-green-500"></i> Form Barang Masuk';
-                    btnEl.className = "bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs w-full sm:w-auto cursor-pointer";
-                    btnEl.innerHTML = '<i class="fas fa-plus"></i> Tambah Stok';
-                } else {
-                    titleEl.innerHTML = '<i class="fas fa-arrow-right-from-bracket text-red-500"></i> Form Barang Keluar';
-                    btnEl.className = "bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs w-full sm:w-auto cursor-pointer";
-                    btnEl.innerHTML = '<i class="fas fa-minus"></i> Kurangi Stok';
-                }
-
-                document.getElementById('tStokInfo').textContent = "";
-                document.getElementById('formTransaksi').reset();
-                resetSearchableDropdown();
-
-                const cachedTrx = isMasuk ? appState.cacheMasuk : appState.cacheKeluar;
-
-                if (appState.barangLoaded && cachedTrx !== null && !forceServer) {
-                    appState.dataTransaksi = cachedTrx;
-                    populateDropdownBarang();
-                    renderTableTransaksi(appState.dataTransaksi);
-                    return;
-                }
-
-                populateDropdownBarang();
-                renderTableTransaksi(cachedTrx || []);
-                setBackgroundSyncIndicator(true);
-
-                const [dataB, dataT] = await Promise.all([
-                    appState.barangLoaded && !forceServer ? Promise.resolve(appState.dataBarang) : callApi('getBarang'),
-                    callApi('getTransaksi', { jenis: appState.currentTrxType })
-                ]);
-                appState.dataBarang = dataB || [];
-                appState.barangLoaded = true;
-                appState.dataTransaksi = dataT || [];
-                if (isMasuk) appState.cacheMasuk = appState.dataTransaksi;
-                else appState.cacheKeluar = appState.dataTransaksi;
-                
-                populateDropdownBarang();
-                renderTableTransaksi(appState.dataTransaksi);
-            } catch(e) {
-                console.error(e);
-            } finally {
-                setBackgroundSyncIndicator(false);
-                hideLoader();
-            }
-        }
-
-        function renderTableTransaksi(data) {
-            const tbody = document.getElementById('tableBodyTransaksi');
-            const emptyState = document.getElementById('emptyStateTransaksi');
-            tbody.innerHTML = '';
-            
-            if (!data || data.length === 0) {
-                tbody.parentElement.classList.add('hidden-view'); emptyState.classList.remove('hidden-view'); return;
-            }
-            tbody.parentElement.classList.remove('hidden-view'); emptyState.classList.add('hidden-view');
-
-            const isMasuk = appState.currentTrxType === 'Masuk';
-            const colorClass = isMasuk ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50';
-
-            data.forEach((item, index) => {
-                let btnBukti = '-';
-                if (item.bukti && item.bukti.length > 10) {
-                    btnBukti = `<button onclick="viewImage('${item.bukti}')" class="text-brand-500 hover:text-brand-700 bg-brand-50 px-2 py-1 rounded shadow-xs text-xs border border-brand-200 cursor-pointer"><i class="fas fa-image"></i> Lihat</button>`;
-                }
-                const tr = document.createElement('tr');
-                tr.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
-                tr.innerHTML = `
-                    <td class="px-5 py-3.5 whitespace-nowrap text-xs text-gray-500">${item.tanggal}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-xs text-gray-900"><span class="font-semibold text-brand-600">${item.kode}</span> - <span class="font-medium">${item.nama}</span></td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-xs font-bold ${colorClass} text-center rounded-md">${isMasuk?'+':'-'}${item.jumlah}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-xs text-gray-600 italic">${item.keterangan}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-center">${btnBukti}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap text-center">
-                        <button onclick="hapusTransaksi('${item.rowId}', '${item.kode}', ${item.jumlah})" class="text-red-600 hover:text-red-900 bg-red-50 hover:bg-red-100 w-7 h-7 rounded-lg inline-flex items-center justify-center cursor-pointer" title="Hapus & Kembalikan Stok"><i class="fas fa-trash text-xs"></i></button>
-                    </td>`;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function hapusTransaksi(rowId, kode, jumlah) {
-            Swal.fire({
-                title: 'Hapus Transaksi?', html: `Hapus transaksi <b>${kode}</b> sebanyak <b>${jumlah}</b>?<br><br><span class='text-xs text-red-500'>*Stok master akan disesuaikan otomatis.</span>`,
-                icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Ya, Hapus!'
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    setBackgroundSyncIndicator(true);
-                    const res = await callApi('deleteTransaksi', { jenis: appState.currentTrxType, rowId });
-                    setBackgroundSyncIndicator(false);
-                    if (res.success) {
-                        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Transaksi dihapus!', timer: 1500, showConfirmButton:false });
-                        appState.barangLoaded = false;
-                        appState.cacheDashboard = null;
-                        loadTransaksi(true);
-                    } else {
-                        Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
-                    }
-                }
-            });
-        }
-
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                if (!file) return resolve("");
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = e => {
-                    const img = new Image(); img.src = e.target.result;
-                    img.onload = () => {
-                        const MAX_SIZE = 600; let w = img.width; let h = img.height;
-                        if (w > h) { if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; } } 
-                        else { if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; } }
-                        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', 0.5));
-                    }
-                };
-            });
-        }
-
-        document.getElementById('formTransaksi').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const k = document.getElementById('tKode').value;
-            const j = document.getElementById('tJumlah').value;
-            const ket = document.getElementById('tKeterangan').value;
-            const fileInput = document.getElementById('tBukti').files[0];
-
-            if (!k) {
-                return Swal.fire({ icon: 'warning', title: 'Pilih Barang', text: 'Silakan pilih barang terlebih dahulu.' });
-            }
-
-            const itemData = appState.dataBarang.find(b => b.kode === k);
-            if (appState.currentTrxType === 'Keluar') {
-                if (itemData && parseInt(j) > parseInt(itemData.stok)) return Swal.fire({ icon: 'warning', title: 'Stok Kurang', text: `Stok sisa ${itemData.stok}.` });
-            }
-
-            setBackgroundSyncIndicator(true);
-            let base64Bukti = fileInput ? await compressImage(fileInput) : "";
-            const res = await callApi('prosesTransaksi', { jenis: appState.currentTrxType, kode: k, jumlah: j, keterangan: ket, bukti: base64Bukti });
-            setBackgroundSyncIndicator(false);
-
-            if (res.success) {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Transaksi berhasil disimpan', timer: 1500, showConfirmButton:false });
-                resetSearchableDropdown();
-                appState.barangLoaded = false;
-                appState.cacheDashboard = null;
-                loadTransaksi(true);
-            } else {
-                Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
-            }
-        });
-
-        function viewImage(src) {
-            document.getElementById('previewImageEl').src = src;
-            document.getElementById('modalImage').classList.remove('hidden-view');
-        }
-
-        let sortColBarang = ''; let sortAscBarang = true;
-        function sortBarang(col, type) {
-            sortAscBarang = sortColBarang === col ? !sortAscBarang : true; sortColBarang = col;
-            document.querySelectorAll('.sort-icon').forEach(el => el.className = 'fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon');
-            const icon = document.getElementById(`sortIcon-${col}`);
-            if (icon) icon.className = sortAscBarang ? 'fas fa-sort-up text-brand-600 sort-icon' : 'fas fa-sort-down text-brand-600 sort-icon';
-            
-            appState.dataBarang.sort((a, b) => {
-                let vA = type === 'number' ? Number(a[col]) : String(a[col]).toLowerCase();
-                let vB = type === 'number' ? Number(b[col]) : String(b[col]).toLowerCase();
-                if (vA < vB) return sortAscBarang ? -1 : 1;
-                if (vA > vB) return sortAscBarang ? 1 : -1;
-                return 0;
-            });
-            renderTableBarang(appState.dataBarang);
-        }
-
-        let sortColTrx = ''; let sortAscTrx = false;
-        function sortTransaksi(col, type) {
-            sortAscTrx = sortColTrx === col ? !sortAscTrx : true; sortColTrx = col;
-            document.querySelectorAll('.sort-icon-trx').forEach(el => el.className = 'fas fa-sort text-gray-400 group-hover:text-gray-600 sort-icon-trx');
-            const icon = document.getElementById(`sortIconTrx-${col}`);
-            if (icon) icon.className = sortAscTrx ? 'fas fa-sort-up text-brand-600 sort-icon-trx' : 'fas fa-sort-down text-brand-600 sort-icon-trx';
-            
-            appState.dataTransaksi.sort((a, b) => {
-                let vA = a[col], vB = b[col];
-                if (type === 'number') { vA = Number(vA); vB = Number(vB); } 
-                else if (type === 'date') {
-                    const parseD = str => { if(!str) return 0; const p = str.split(' '); const d = p[0].split('/'); const t = p[1]?p[1].split(':'):['00','00']; return new Date(d[2], d[1]-1, d[0], t[0], t[1]).getTime(); };
-                    vA = parseD(vA); vB = parseD(vB);
-                } else { vA = String(vA).toLowerCase(); vB = String(vB).toLowerCase(); }
-                
-                if (vA < vB) return sortAscTrx ? -1 : 1;
-                if (vA > vB) return sortAscTrx ? 1 : -1;
-                return 0;
-            });
-            renderTableTransaksi(appState.dataTransaksi);
-        }
-    </script>
+    <!-- Modular Scripts -->
+    <script src="./js/config.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/app.js"></script>
 </body>
+
 </html>
